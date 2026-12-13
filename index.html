@@ -39,6 +39,7 @@ details li{margin:3px 0}
 #bCut{right:calc(92px + env(safe-area-inset-right));bottom:calc(52px + env(safe-area-inset-bottom))}
 #bGrab{right:calc(18px + env(safe-area-inset-right));bottom:calc(188px + env(safe-area-inset-bottom))}
 #bJump{right:calc(18px + env(safe-area-inset-right));bottom:calc(36px + env(safe-area-inset-bottom))}
+#bFly{right:calc(92px + env(safe-area-inset-right));bottom:calc(128px + env(safe-area-inset-bottom))}
 #bStyle{right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top))}
 #bReset{right:calc(10px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top))}
 #bMenu{right:calc(10px + env(safe-area-inset-right));top:calc(110px + env(safe-area-inset-top))}
@@ -57,7 +58,7 @@ body.touch #prev{left:10px;right:auto;top:calc(78px + env(safe-area-inset-top));
 <video id="cam" playsinline muted autoplay></video>
 
 <div id="menu"><div class="card">
-  <h1>Magia de Blocos<span class="ver">versão 1</span></h1>
+  <h1>Magia de Blocos<span class="ver">versão 2</span></h1>
   <div class="sub">Corte, exploda e arremesse um mundo de blocos com as mãos.</div>
   <button class="big" id="playTela">▶️ Jogar na tela<small>celular ou computador · câmera da frente</small></button>
   <button class="big alt" id="playVR">🥽 Jogar no óculos<small>tela dividida · câmera de trás · cabeça olha</small></button>
@@ -77,10 +78,10 @@ body.touch #prev{left:10px;right:auto;top:calc(78px + env(safe-area-inset-top));
       <li>✋ Empurrar a mão aberta (ou fazer ✌️) = <b>bola de fogo</b></li>
       <li>✊ Fechar a mão mirando algo = <b>agarrar um pedaço</b> · abrir = arremessar</li>
       <li>🌬️ Soprar no microfone = <b>vento</b> (arranca folhas e espalha destroços)</li>
-      <li><b>Celular</b>: analógico à esquerda anda · arrastar à direita olha · toque rápido = bola de fogo · ✂️ liga o modo corte · ✊ agarra o que está no centro</li>
-      <li><b>Computador</b>: clique na tela · WASD anda · Shift corre · Espaço pula · clique = bola de fogo · segurar e arrastar = corte · botão direito = agarrar/arremessar · 1 2 3 = visual · R = reconstruir</li>
+      <li><b>Celular</b>: analógico à esquerda anda · arrastar à direita olha · ✈️ voa (segure ⤒ para subir) · toque rápido = bola de fogo · ✂️ liga o modo corte · ✊ agarra o que está no centro</li>
+      <li><b>Computador</b>: clique na tela · WASD anda · <b>Shift liga/desliga o voo</b> · Espaço pula (voando: sobe) · clique = bola de fogo · segurar e arrastar = corte · botão direito = agarrar/arremessar · 1 2 3 = visual · R = reconstruir</li>
       <li><b>Óculos</b>: cabeça olha · controle ou teclado Bluetooth anda · Q/E ou analógico direito giram · toque na tela = bola de fogo</li>
-      <li>O que perde o apoio cai de verdade: corte a base da torre e ela tomba.</li>
+      <li>O que perde o apoio cai de verdade: corte a base da torre e ela tomba. A ilha flutuante cai se você destruir o cristal rosa embaixo dela.</li>
     </ul>
   </details>
 </div></div>
@@ -96,6 +97,7 @@ body.touch #prev{left:10px;right:auto;top:calc(78px + env(safe-area-inset-top));
 <button class="tb" id="bCut">✂️</button>
 <button class="tb" id="bGrab">✊</button>
 <button class="tb" id="bJump">⤒</button>
+<button class="tb" id="bFly">✈️</button>
 <button class="tb sm" id="bStyle">🎨</button>
 <button class="tb sm" id="bReset">↻</button>
 <button class="tb sm" id="bMenu">☰</button>
@@ -106,7 +108,7 @@ body.touch #prev{left:10px;right:auto;top:calc(78px + env(safe-area-inset-top));
 'use strict';
 (function(){
 if(!window.THREE){document.getElementById('status').textContent='❌ Não consegui carregar o motor 3D. Confira a internet e recarregue.';return;}
-const VERSION=1;
+const VERSION=2;
 const $=id=>document.getElementById(id);
 const V3=THREE.Vector3, Q4=THREE.Quaternion;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -120,7 +122,7 @@ const BS=0.5, IBS=2;   // tamanho do bloco (m)
 const S={quality:isTouch?'media':'alta',style:1,useCam:true,useMic:false};
 try{Object.assign(S,JSON.parse(localStorage.getItem('magiablocos')||'{}'));}catch(e){}
 function saveS(){try{localStorage.setItem('magiablocos',JSON.stringify(S));}catch(e){}}
-const QUAL={baixa:{pr:1,trees:10,debris:1500,far:110},media:{pr:1.5,trees:16,debris:3000,far:140},alta:{pr:2,trees:24,debris:5000,far:175}};
+const QUAL={baixa:{pr:1,trees:10,debris:1500,far:140},media:{pr:1.5,trees:20,debris:3000,far:190},alta:{pr:2,trees:30,debris:5000,far:240}};
 let Qc=QUAL[S.quality]||QUAL.media;
 $('optCam').checked=S.useCam; $('optMic').checked=S.useMic; $('optStyle').value=String(S.style); $('optQ').value=S.quality;
 
@@ -131,7 +133,7 @@ renderer.info.autoReset=false;
 const scene=new THREE.Scene();
 const SKY_TOP=new THREE.Color(0x4c8fdc), SKY_HOR=new THREE.Color(0xcfe5f4);
 scene.background=SKY_HOR.clone();
-scene.fog=new THREE.Fog(SKY_HOR.getHex(),45,Qc.far);
+scene.fog=new THREE.Fog(SKY_HOR.getHex(),60,Qc.far);
 const camera=new THREE.PerspectiveCamera(72,1,0.05,700);
 const rig=new THREE.Group(); scene.add(rig); rig.add(camera); camera.position.set(0,1.62,0);
 const stereo=new THREE.StereoCamera(); stereo.eyeSep=0.064;
@@ -179,12 +181,12 @@ const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
 function rng(seed){let s=seed>>>0;return ()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
 
 /* ======================= terreno (colunas de 1 m) ======================= */
-const TH=80, TN=160;
+const TH=128, TN=256;
 const Hmap=new Int8Array(TN*TN);
 for(let i=0;i<TN;i++)for(let j=0;j<TN;j++){
   const x=i-TH+0.5,z=j-TH+0.5,r=Math.hypot(x,z);
   const n=vnoise(x*0.045+10,z*0.045)+0.5*vnoise(x*0.11,z*0.11+5);
-  let h=smooth((r-46)/24)*(2.5+n*7.5)+smooth((r-68)/12)*7;
+  let h=smooth((r-88)/30)*(2.5+n*8)+smooth((r-112)/14)*8;
   Hmap[i*TN+j]=Math.round(h);
 }
 function hAt(x,z){const i=Math.floor(x)+TH,j=Math.floor(z)+TH;if(i<0||j<0||i>=TN||j>=TN)return 30;return Hmap[i*TN+j];}
@@ -214,14 +216,14 @@ const terrain=(()=>{
   g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   g.setIndex(idx);const m=new THREE.Mesh(g,terrMat);scene.add(m);
   // chão distante (além da borda)
-  const far=new THREE.Mesh(new THREE.RingGeometry(79,900,64,1),new THREE.MeshLambertMaterial({color:0x5a9640}));far.rotation.x=-Math.PI/2;far.position.y=9;scene.add(far);
+  const far=new THREE.Mesh(new THREE.RingGeometry(127,1200,64,1),new THREE.MeshLambertMaterial({color:0x5a9640}));far.rotation.x=-Math.PI/2;far.position.y=9;scene.add(far);
   return m;})();
 
 /* ======================= mundo de blocos ======================= */
 const key=(ix,iy,iz)=>((iy+64)*1024+(ix+512))*1024+(iz+512);
 const KX=1024, KY=1048576;
 const cellKeyW=(x,y,z)=>key(Math.floor(x*IBS),Math.floor(y*IBS),Math.floor(z*IBS));
-let CAP=0,BN=0,aliveN=0,BX,BY,BZ,BC,BA,grid=new Map(),staticMesh=null,visBuf,queBuf;
+let CAP=0,BN=0,aliveN=0,BX,BY,BZ,BC,BA,BT,grid=new Map(),staticMesh=null,visBuf,queBuf;
 let chgMin=1e9,chgMax=-1,colMin=1e9,colMax=-1;
 const tmpC=new THREE.Color();
 const PAL={stone:[0x9d9a93,0x908d86,0xa9a69e,0x97948c],stoneDark:0x7b7973,moss:0x6f8a55,wood:0x8a5a33,woodDark:0x5f3d22,plaster:0xeae0ca,roof:0xb24a31,roofDark:0x93392a,
@@ -229,11 +231,16 @@ const PAL={stone:[0x9d9a93,0x908d86,0xa9a69e,0x97948c],stoneDark:0x7b7973,moss:0
 function vary(hex,amt,r){tmpC.setHex(hex);const f=1+(r()-0.5)*2*amt;tmpC.r=clamp(tmpC.r*f,0,1);tmpC.g=clamp(tmpC.g*f,0,1);tmpC.b=clamp(tmpC.b*f,0,1);return tmpC.getHex();}
 
 let gen=null;
-function gAdd(ix,iy,iz,hex){const k=key(ix,iy,iz);if(gen.map.has(k))return;gen.map.set(k,gen.n++);gen.x.push(ix);gen.y.push(iy);gen.z.push(iz);gen.c.push(hex);}
+function gAdd(ix,iy,iz,hex,t){const k=key(ix,iy,iz);if(gen.map.has(k))return;gen.map.set(k,gen.n++);gen.x.push(ix);gen.y.push(iy);gen.z.push(iz);gen.c.push(hex);gen.t.push(t||0);}
 const FOOT=[]; // áreas ocupadas (para não pôr árvore em cima)
+const ANCH=[]; // cristais que seguram a ilha no ar
+function gShell(x0,y0,z0,x1,y1,z1,colFn,t){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){if(x>x0&&x<x1&&z>z0&&z<z1&&y>y0&&y<y1)continue;gAdd(x,y,z,colFn(x,y,z),t);}}
+function gCyl(cx,cz,R,y0,y1,colFn){const ri=Math.ceil(R)+1;for(let y=y0;y<=y1;y++)for(let x=Math.floor(cx-ri);x<=cx+ri;x++)for(let z=Math.floor(cz-ri);z<=cz+ri;z++){const d=Math.hypot(x+0.5-cx,z+0.5-cz);if(d<=R&&d>R-1.05)gAdd(x,y,z,colFn(x,y,z));}}
+function gDisk(cx,cz,R,y,colFn){const ri=Math.ceil(R)+1;for(let x=Math.floor(cx-ri);x<=cx+ri;x++)for(let z=Math.floor(cz-ri);z<=cz+ri;z++){if(Math.hypot(x+0.5-cx,z+0.5-cz)<=R)gAdd(x,y,z,colFn(x,y,z));}}
+function gCone(cx,cz,R,y0,H,colFn){const ri=Math.ceil(R)+1;for(let k=0;k<H;k++){const rk=R*(1-k/H);for(let x=Math.floor(cx-ri);x<=cx+ri;x++)for(let z=Math.floor(cz-ri);z<=cz+ri;z++){const d=Math.hypot(x+0.5-cx,z+0.5-cz);if(d<=rk&&(d>rk-1.6||rk<1.6))gAdd(x,y0+k,z,colFn(x,y0+k,z));}}}
 
-function genTower(r){
-  const x0=-12,x1=11,z0=-32,z1=-9,H=80; FOOT.push([x0*BS-3,x1*BS+3,z0*BS-3,z1*BS+3]);
+function genTower(r,cxm,czm){
+  const x0=Math.round(cxm*IBS)-12,x1=x0+23,z0=Math.round(czm*IBS)-12,z1=z0+23,H=80; FOOT.push([x0*BS-3,x1*BS+3,z0*BS-3,z1*BS+3]);
   const mx=(x0+x1)/2,mz=(z0+z1)/2;
   for(let y=0;y<H;y++){const band=PAL.stone[Math.floor(y/4)%4];
     for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
@@ -241,9 +248,9 @@ function genTower(r){
       const floor=!edge&&(y%16===15||y===H-1);
       if(!edge&&!floor)continue;
       if(edge){
-        if(z===z1&&x>=-2&&x<=1&&y<7)continue; // porta
+        if(z===z1&&x-x0>=10&&x-x0<=13&&y<7)continue; // porta
         const u=(x===x0||x===x1)?z-z0:x-x0, corner=(x===x0||x===x1)&&(z===z0||z===z1);
-        if(!corner&&y%16>=6&&y%16<=9&&(u%8===3||u%8===4)&&!(z===z1&&y<16&&x>=-4&&x<=3))continue; // janelas
+        if(!corner&&y%16>=6&&y%16<=9&&(u%8===3||u%8===4)&&!(z===z1&&y<16&&x-x0>=8&&x-x0<=15))continue; // janelas
         let c=vary(band,0.06,r); if(y<3&&r()<0.35)c=vary(PAL.moss,0.08,r); if(corner)c=vary(PAL.stoneDark,0.05,r);
         gAdd(x,y,z,c);
       } else gAdd(x,y,z,vary(y===H-1?PAL.stoneDark:PAL.wood,0.07,r));
@@ -260,16 +267,16 @@ function genTower(r){
   gAdd(px,H+16,pz,PAL.gold);
   for(let fx=1;fx<=7;fx++)for(let fy=H+10;fy<=H+14;fy++)gAdd(px+fx,fy,pz,vary(PAL.flag,0.05,r));
 }
-function genAqueduct(r){
-  const ax0=20,L=52,az0=-50,T=4; FOOT.push([ax0*BS-3,(ax0+L)*BS+3,az0*BS-3,(az0+T)*BS+3]);
+function genAqueduct(r,ax0,az0,L){
+  const T=4; FOOT.push([ax0*BS-3,(ax0+L)*BS+3,az0*BS-3,(az0+T)*BS+3]);
   for(let lx=0;lx<L;lx++)for(let t=0;t<T;t++){const x=ax0+lx,z=az0+t;
     for(let y=0;y<24;y++){ // andar de baixo: vãos de 12 com arco
       const sp=Math.floor(lx/16),ls=lx-sp*16; let open=false;
-      if(ls>=4&&lx<48){const u=ls-4-5.5;open=y<14||(u*u+(y-14)*(y-14)<36);}
+      if(ls>=4&&lx<L-4){const u=ls-4-5.5;open=y<14||(u*u+(y-14)*(y-14)<36);}
       if(!open)gAdd(x,y,z,vary(PAL.aq[(y>>2)%3],0.06,r));}
     for(let y=24;y<40;y++){ // andar de cima: vãos menores
       const ls=lx%8; let open=false;
-      if(ls>=2&&lx<50){const u=ls-2-2.5;const yy=y-24;open=yy<9||(u*u+(yy-9)*(yy-9)<9);}
+      if(ls>=2&&lx<L-2){const u=ls-2-2.5;const yy=y-24;open=yy<9||(u*u+(yy-9)*(yy-9)<9);}
       if(!open)gAdd(x,y,z,vary(PAL.aq[(y>>2)%3],0.06,r));}
     if(t===0||t===T-1){gAdd(x,40,z,vary(PAL.aq[1],0.05,r));gAdd(x,41,z,vary(PAL.aq[2],0.05,r));}
     else gAdd(x,40,z,vary(PAL.water,0.08,r));
@@ -296,8 +303,9 @@ function genHouse(r,cx,cz,rot){
       if(x===x0||x===x1)for(let z=za+1;z<zb;z++)gAdd(x,y,z,vary(PAL.plaster,0.04,r));
     }}
 }
-function genTree(r,x,z){
-  const ix=Math.floor(x*IBS),iz=Math.floor(z*IBS),base=hAt(x,z)*IBS,th=10+Math.floor(r()*7);
+function genTree(r,x,z){genTreeAt(r,Math.floor(x*IBS),Math.floor(z*IBS),hAt(x,z)*IBS);}
+function genTreeAt(r,ix,iz,base){
+  const th=10+Math.floor(r()*7);
   const lc=PAL.leaf[Math.floor(r()*PAL.leaf.length)];
   for(let y=0;y<th;y++)for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]])gAdd(ix+a,base+y,iz+b,vary(PAL.trunk,0.07,r));
   const rx=3.2+r()*1.3,ry=2.8+r()*1.0,cy=base+th-1;
@@ -305,14 +313,76 @@ function genTree(r,x,z){
     const ex=(dx-0.5)/rx,ey=dy/ry,ez=(dz-0.5)/rx; if(ex*ex+ey*ey+ez*ez>1)continue; if(r()<0.1)continue;
     gAdd(ix+dx,cy+dy,iz+dz,vary(lc,0.1,r));}
 }
+function genCastle(r){
+  const X0=-40,X1=39,Z0=-130,Z1=-51,WH=16; FOOT.push([X0*BS-5,X1*BS+5,Z0*BS-5,Z1*BS+5]);
+  // muralha de 1 m de espessura, portão em arco virado para o começo
+  for(let y=0;y<WH;y++)for(let x=X0;x<=X1;x++)for(let z=Z0;z<=Z1;z++){
+    if(!(x<X0+2||x>X1-2||z<Z0+2||z>Z1-2))continue;
+    if(z>=Z1-1&&x>=-5&&x<=4){const u=x+0.5;if(y<8||u*u+(y-8)*(y-8)<25)continue;}
+    let c=vary(PAL.stone[(y>>2)%4],0.06,r);if(y<2&&r()<0.4)c=vary(PAL.moss,0.08,r);gAdd(x,y,z,c);}
+  for(let x=X0;x<=X1;x++)for(let z=Z0;z<=Z1;z++){if(!(x===X0||x===X1||z===Z0||z===Z1))continue;
+    if(((x+z)>>1)%2===0){gAdd(x,WH,z,vary(PAL.stone[2],0.06,r));gAdd(x,WH+1,z,vary(PAL.stone[2],0.06,r));}}
+  // quatro torres redondas com telhado cônico
+  for(const [cx,cz] of [[X0+1,Z0+1],[X1,Z0+1],[X0+1,Z1],[X1,Z1]]){
+    gCyl(cx,cz,7,0,31,(x,y)=>vary(y<2&&r()<0.4?PAL.moss:PAL.stone[(y>>2)%4],0.06,r));
+    gDisk(cx,cz,6.2,31,()=>vary(PAL.wood,0.07,r));
+    gCone(cx,cz,7.8,32,13,(x,y)=>vary(y%2?PAL.roof:PAL.roofDark,0.05,r));}
+  // torre de menagem (30 m) no centro
+  const kx0=-14,kx1=13,kz0=-104,kz1=-77,KH=60;
+  for(let y=0;y<KH;y++)for(let x=kx0;x<=kx1;x++)for(let z=kz0;z<=kz1;z++){
+    const edge=x===kx0||x===kx1||z===kz0||z===kz1,floor=!edge&&(y%15===14);
+    if(!edge&&!floor)continue;
+    if(edge){if(z===kz1&&x>=-2&&x<=1&&y<7)continue;
+      const u=(x===kx0||x===kx1)?z-kz0:x-kx0,corner=(x===kx0||x===kx1)&&(z===kz0||z===kz1);
+      if(!corner&&y>=8&&y%15>=6&&y%15<=9&&u%7===3)continue;
+      gAdd(x,y,z,corner?vary(PAL.stoneDark,0.05,r):vary(PAL.stone[(y>>2)%4],0.06,r));}
+    else gAdd(x,y,z,vary(PAL.wood,0.07,r));}
+  for(let x=kx0-1;x<=kx1+1;x++)for(let z=kz0-1;z<=kz1+1;z++){if(!(x===kx0-1||x===kx1+1||z===kz0-1||z===kz1+1))continue;
+    gAdd(x,KH-1,z,vary(PAL.stoneDark,0.05,r));gAdd(x,KH,z,vary(PAL.stone[0],0.06,r));if(((x+z)>>1)%2===0)gAdd(x,KH+1,z,vary(PAL.stone[1],0.06,r));}
+  for(let y=KH;y<KH+14;y++)gAdd(0,y,-90,PAL.woodDark);gAdd(0,KH+14,-90,PAL.gold);
+  for(let fx=1;fx<=8;fx++)for(let fy=KH+8;fy<=KH+12;fy++)gAdd(fx,fy,-90,vary(0x2f5fd0,0.05,r));
+}
+function genStatue(r,cx,cz){ // gigante de pedra de 25 m (cx, cz em células)
+  FOOT.push([(cx-16)*BS,(cx+16)*BS,(cz-10)*BS,(cz+10)*BS]);
+  const st=()=>{let c=vary(r()<0.5?0x8c9186:0x7f8479,0.07,r);if(r()<0.12)c=vary(PAL.moss,0.1,r);return c;};
+  gShell(cx-8,0,cz-8,cx+7,3,cz+7,()=>vary(0x6f6c66,0.05,r));
+  gShell(cx-6,4,cz-2,cx-2,21,cz+2,st);gShell(cx+1,4,cz-2,cx+5,21,cz+2,st);
+  gShell(cx-7,22,cz-3,cx+6,25,cz+3,st);
+  gShell(cx-8,26,cz-4,cx+7,41,cz+3,st);
+  gShell(cx-14,38,cz-3,cx-9,43,cz+3,st);gShell(cx+8,38,cz-3,cx+13,43,cz+3,st);
+  gShell(cx-13,22,cz-2,cx-9,37,cz+2,st);gShell(cx+8,22,cz-2,cx+12,37,cz+2,st);
+  gShell(cx-4,42,cz-4,cx+3,49,cz+3,st);
+  for(const ex of [cx-3,cx+1])for(let y=45;y<=46;y++)for(let x=ex;x<=ex+1;x++){const j=gen.map.get(key(x,y,cz+3));if(j!==undefined)gen.c[j]=0xffe14a;}
+}
+function genIsland(r,cx,cz,topY,R){ // ilha flutuante presa por um cristal (tipo 1 = âncora)
+  const inside=(x,z)=>Math.hypot(x+0.5-cx,z+0.5-cz)<=R;
+  const bottom=d=>topY-1-Math.round(22*(1-Math.pow(Math.min(1,d/R),1.6)));
+  const bot=(x,z)=>inside(x,z)?bottom(Math.hypot(x+0.5-cx,z+0.5-cz)):topY;
+  for(let x=cx-R-1;x<=cx+R+1;x++)for(let z=cz-R-1;z<=cz+R+1;z++){if(!inside(x,z))continue;
+    const d=Math.hypot(x+0.5-cx,z+0.5-cz),b=bot(x,z);
+    gAdd(x,topY,z,vary(d>R-1.2?0x8a6a45:0x63b04a,0.08,r));
+    let hi=b;for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])hi=Math.max(hi,bot(x+dx,z+dz));hi=Math.min(hi,topY-1);
+    for(let y=b;y<=hi;y++){const t=(topY-y)/22;gAdd(x,y,z,vary(t<0.2?0x8a6a45:t<0.6?0x7d7f7a:0x6a6c68,0.08,r));}}
+  const tip=bottom(0);
+  for(let y=tip-9;y<=tip;y++){const w=y<tip-6?0:1;for(let x=cx-1-w;x<=cx+w;x++)for(let z=cz-1-w;z<=cz+w;z++)gAdd(x,y,z,vary(r()<0.5?0xd34cff:0xff6be8,0.08,r),1);}
+  ANCH.push([cx*BS,(tip-5)*BS,cz*BS]);
+  // templo no topo
+  for(const [a,b] of [[-5,-5],[3,-5],[-5,3],[3,3]])for(let y=topY+1;y<=topY+8;y++)for(let x=0;x<2;x++)for(let z=0;z<2;z++)gAdd(cx+a+x,y,cz+b+z,vary(0xe8e2d4,0.04,r));
+  for(let k=0;k<3;k++)for(let x=cx-6+k;x<=cx+5-k;x++)for(let z=cz-6+k;z<=cz+5-k;z++)gAdd(x,topY+9+k,z,vary(k===2?PAL.gold:0xd9d2c2,0.04,r));
+  genTreeAt(r,cx+9,cz-6,topY+1);genTreeAt(r,cx-10,cz+5,topY+1);
+}
 function generate(){
-  gen={map:new Map(),n:0,x:[],y:[],z:[],c:[]}; FOOT.length=0;
+  gen={map:new Map(),n:0,x:[],y:[],z:[],c:[],t:[]}; FOOT.length=0; ANCH.length=0;
   const r=rng(20261213);
-  genTower(r); genAqueduct(r);
-  genHouse(r,15,4,false); genHouse(r,24,12,true); genHouse(r,11,15,false); genHouse(r,-20,6,true); genHouse(r,-17,17,false);
+  genCastle(r);
+  genTower(r,-48,-6);
+  genAqueduct(r,56,-16,68);
+  genStatue(r,96,44);
+  genIsland(r,-84,80,60,18);
+  genHouse(r,18,30,false); genHouse(r,27,40,true); genHouse(r,14,49,false); genHouse(r,-18,28,true); genHouse(r,-27,42,false);
   let placed=0,tries=0;
-  while(placed<Qc.trees&&tries<600){tries++;const a=r()*Math.PI*2,d=14+r()*52,x=Math.cos(a)*d,z=Math.sin(a)*d;
-    if(Math.hypot(x,z-24)<9)continue; // perto do começo
+  while(placed<Qc.trees&&tries<900){tries++;const a=r()*Math.PI*2,d=18+r()*82,x=Math.cos(a)*d,z=Math.sin(a)*d;
+    if(Math.hypot(x,z-42)<10)continue; // perto do começo
     if(FOOT.some(f=>x>f[0]-3&&x<f[1]+3&&z>f[2]-3&&z<f[3]+3))continue;
     FOOT.push([x-3,x+3,z-3,z+3]); genTree(r,x,z); placed++;}
 }
@@ -321,9 +391,9 @@ function buildWorld(){
   for(const f of fbs)scene.remove(f.m); fbs.length=0;
   generate();
   BN=gen.n; CAP=BN+22000; aliveN=BN;
-  BX=new Int16Array(CAP);BY=new Int16Array(CAP);BZ=new Int16Array(CAP);BC=new Uint32Array(CAP);BA=new Uint8Array(CAP);
+  BX=new Int16Array(CAP);BY=new Int16Array(CAP);BZ=new Int16Array(CAP);BC=new Uint32Array(CAP);BA=new Uint8Array(CAP);BT=new Uint8Array(CAP);
   visBuf=new Uint8Array(CAP);queBuf=new Int32Array(CAP);
-  for(let i=0;i<BN;i++){BX[i]=gen.x[i];BY[i]=gen.y[i];BZ[i]=gen.z[i];BC[i]=gen.c[i];BA[i]=1;}
+  for(let i=0;i<BN;i++){BX[i]=gen.x[i];BY[i]=gen.y[i];BZ[i]=gen.z[i];BC[i]=gen.c[i];BA[i]=1;BT[i]=gen.t[i];}
   grid=gen.map; gen=null;
   if(staticMesh){scene.remove(staticMesh);if(staticMesh.dispose)staticMesh.dispose();}
   staticMesh=new THREE.InstancedMesh(boxGeo,blockMat,CAP); staticMesh.frustumCulled=false;
@@ -344,11 +414,11 @@ function flushStatic(){
   staticMesh.count=BN;}
 function removeStatic(i){if(!BA[i])return;BA[i]=0;aliveN--;grid.delete(key(BX[i],BY[i],BZ[i]));writeStatic(i);}
 function addStatic(ix,iy,iz,hex){if(BN>=CAP)return -1;const k=key(ix,iy,iz);if(grid.has(k))return -1;const i=BN++;
-  BX[i]=ix;BY[i]=iy;BZ[i]=iz;BC[i]=hex;BA[i]=1;aliveN++;grid.set(k,i);writeStatic(i);writeColor(i);return i;}
+  BX[i]=ix;BY[i]=iy;BZ[i]=iz;BC[i]=hex;BA[i]=1;BT[i]=0;aliveN++;grid.set(k,i);writeStatic(i);writeColor(i);return i;}
 function compactStatic(){
   // tira os buracos deixados por blocos removidos (deixa o desenho mais leve)
   let j=0;
-  for(let i=0;i<BN;i++){if(!BA[i])continue;if(i!==j){BX[j]=BX[i];BY[j]=BY[i];BZ[j]=BZ[i];BC[j]=BC[i];BA[j]=1;}grid.set(key(BX[j],BY[j],BZ[j]),j);j++;}
+  for(let i=0;i<BN;i++){if(!BA[i])continue;if(i!==j){BX[j]=BX[i];BY[j]=BY[i];BZ[j]=BZ[i];BC[j]=BC[i];BT[j]=BT[i];BA[j]=1;}grid.set(key(BX[j],BY[j],BZ[j]),j);j++;}
   for(let i=j;i<BN;i++)BA[i]=0;
   const old=BN;BN=j;aliveN=j;
   for(let i=0;i<old;i++){writeStatic(i);if(i<BN)writeColor(i);}
@@ -363,7 +433,7 @@ function markDirty(push,origin){dirtyConn=true;if(push)connPush=push.clone();if(
 function settle(){
   dirtyConn=false;lastSettle=nowMs();
   const vis=visBuf,q=queBuf;vis.fill(0,0,BN);let qh=0,qt=0;
-  for(let i=0;i<BN;i++)if(BA[i]&&grounded(i)){vis[i]=1;q[qt++]=i;}
+  for(let i=0;i<BN;i++)if(BA[i]&&(BT[i]===1||grounded(i))){vis[i]=1;q[qt++]=i;}
   const nb=[1,-1,KX,-KX,KY,-KY];
   while(qh<qt){const i=q[qh++],k=key(BX[i],BY[i],BZ[i]);for(let n=0;n<6;n++){const j=grid.get(k+nb[n]);if(j!==undefined&&!vis[j]){vis[j]=1;q[qt++]=j;}}}
   const comps=[];
@@ -376,6 +446,8 @@ function settle(){
     if(!push&&connOrigin){let cx=0,cz=0;for(const i of list){cx+=bcx(i);cz+=bcz(i);}cx/=list.length;cz/=list.length;push=new V3(cx-connOrigin.x,0,cz-connOrigin.z);}
     makeChunk(list,{push});
   }
+  let big=0;for(const l of comps)big+=l.length;
+  if(nowMs()-cutJustT<600&&big>150)slowT=0.55;
   connPush=null;connOrigin=null;
   return comps.length;
 }
@@ -403,7 +475,7 @@ function makeChunk(list,opts){
   else if(sup.length&&c.height>1.6&&d){
     let best=-1e9,sy=1e9;for(const k of sup){const p=ox[k]*d.x+oz[k]*d.z;if(p>best)best=p;if(oy[k]<sy)sy=oy[k];}
     const hp=new V3(com.x+d.x*(best+BS*0.5),com.y+sy-BS*0.5,com.z+d.z*(best+BS*0.5));
-    c.hinge={p:hp,d:d.clone(),axis:new V3().crossVectors(UP,d).normalize(),th:0,om:0.28+Math.random()*0.12,r0:com.clone().sub(hp)};
+    c.hinge={p:hp,d:d.clone(),axis:new V3().crossVectors(UP,d).normalize(),th:0,om:0.55+Math.random()*0.25,r0:com.clone().sub(hp)};
     c.mode='hinge';
   } else {
     if(d)c.vel.copy(d).multiplyScalar(1.6);
@@ -597,24 +669,38 @@ const reticle=(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(0.012,0.018,24
   m.position.set(0,0,-1.2);m.renderOrder=12;m.visible=false;camera.add(m);return m;})();
 
 /* ======================= MAGIA 1: corte ======================= */
+let cutJustT=0,slowT=0;
+const HOT=new THREE.Color(0xff7a1f),HOT2=new THREE.Color(0xffd98a);
 function cut(ax,ay,bx,by){
   camera.updateMatrixWorld();
-  const ex=(bx-ax)*0.1,ey=(by-ay)*0.1;ax-=ex;ay-=ey;bx+=ex;by+=ey;
-  const o=camWorld().clone(),dA=rayDir(ax,ay),dB=rayDir(bx,by),n=new V3().crossVectors(dA,dB);
-  slashSeg=[ax,ay,bx,by];slashT=0.35;sfx.cut();STAT.cuts++;
-  if(n.lengthSq()<1e-8)return 0;n.normalize();
-  const kerf=BS*0.78,reach=130,v=new V3(),c1=new V3();const cut=[];
-  for(let i=0;i<BN;i++){if(!BA[i])continue;v.set(bcx(i)-o.x,bcy(i)-o.y,bcz(i)-o.z);
+  const ex=(bx-ax)*0.12,ey=(by-ay)*0.12;ax-=ex;ay-=ey;bx+=ex;by+=ey;
+  const o=camWorld().clone(),dA=rayDir(ax,ay),dB=rayDir(bx,by),n=new V3().crossVectors(dA,dB),fw=camFwd();
+  slashSeg=[ax,ay,bx,by];slashT=0.4;sfx.cut();STAT.cuts++;
+  if(n.lengthSq()<1e-8){STAT.lastCut=0;return 0;}n.normalize();
+  const kerf=BS*0.8,reach=170,v=new V3(),c1=new V3();
+  // 1) o que a lâmina tocou na passada
+  let mnx=1e9,mny=1e9,mnz=1e9,mxx=-1e9,mxy=-1e9,mxz=-1e9,touched=0;
+  for(let i=0;i<BN;i++){if(!BA[i])continue;const x=bcx(i),y=bcy(i),z=bcz(i);v.set(x-o.x,y-o.y,z-o.z);
     const dd=v.dot(n);if(dd>kerf||dd<-kerf)continue;if(v.lengthSq()>reach*reach)continue;
-    if(c1.crossVectors(dA,v).dot(n)<0)continue;if(c1.crossVectors(v,dB).dot(n)<0)continue;cut.push(i);}
+    if(c1.crossVectors(dA,v).dot(n)<0)continue;if(c1.crossVectors(v,dB).dot(n)<0)continue;
+    touched++;if(x<mnx)mnx=x;if(x>mxx)mxx=x;if(y<mny)mny=y;if(y>mxy)mxy=y;if(z<mnz)mnz=z;if(z>mxz)mxz=z;}
+  if(!touched){STAT.lastCut=0;return 0;}
+  // 2) a lâmina atravessa a peça inteira: o corte segue pelo plano até 14 m em volta do que foi tocado
+  const Mg=14;mnx-=Mg;mny-=Mg;mnz-=Mg;mxx+=Mg;mxy+=Mg;mxz+=Mg;
+  const cutL=[];let cx=0,cy=0,cz=0;
+  for(let i=0;i<BN;i++){if(!BA[i])continue;const x=bcx(i),y=bcy(i),z=bcz(i);
+    if(x<mnx||x>mxx||y<mny||y>mxy||z<mnz||z>mxz)continue;
+    v.set(x-o.x,y-o.y,z-o.z);if(v.dot(fw)<0.5)continue;const dd=Math.abs(v.dot(n));
+    if(dd<=kerf){cutL.push(i);cx+=x;cy+=y;cz+=z;}
+    else if(dd<=kerf+1.1&&BT[i]!==1){const t=1-(dd-kerf)/1.1;tmpC.setHex(BC[i]).lerp(t>0.55?HOT2:HOT,0.3+t*0.6);BC[i]=tmpC.getHex();writeColor(i);}}
+  // 3) as bordas ficam em brasa; o miolo do corte vira faísca
   let sparks=0;
-  for(const i of cut){const x=bcx(i),y=bcy(i),z=bcz(i);removeStatic(i);
-    if(sparks<420&&Math.random()<0.7){sparks++;emitSpark(x,y,z,(Math.random()-0.5)*3,Math.random()*2,(Math.random()-0.5)*3);}}
-  if(cut.length){
-    const f=camFwd();const sw=new V3().subVectors(dB,dA);const hf=horiz(f)||new V3(0,0,-1),hs=horiz(sw)||new V3();
-    const push=hf.multiplyScalar(0.6).addScaledVector(hs,0.8);markDirty(push,null);
-  }
-  STAT.lastCut=cut.length;return cut.length;
+  for(const i of cutL){const x=bcx(i),y=bcy(i),z=bcz(i);removeStatic(i);
+    if(sparks<700&&Math.random()<0.75){sparks++;emitSpark(x,y,z,(Math.random()-0.5)*4,Math.random()*3,(Math.random()-0.5)*4);}}
+  if(cutL.length){cx/=cutL.length;cy/=cutL.length;cz/=cutL.length;flash.position.set(cx,cy,cz);flashLevel=Math.max(flashLevel,4);
+    const sw=new V3().subVectors(dB,dA),hf=horiz(fw)||new V3(0,0,-1),hs=horiz(sw)||new V3();
+    markDirty(hf.multiplyScalar(0.6).addScaledVector(hs,0.8),null);cutJustT=nowMs();shake=Math.max(shake,0.3);}
+  STAT.lastCut=cutL.length;return cutL.length;
 }
 
 /* ======================= MAGIA 2: bola de fogo ======================= */
@@ -704,10 +790,12 @@ function updWind(dt){
 }
 
 /* ======================= jogador ======================= */
-const P={pos:new V3(0,0,24),vel:new V3(),yaw:0,pitch:-0.06,onGround:false};
+const P={pos:new V3(0,0,42),vel:new V3(),yaw:0,pitch:0.05,onGround:false};
+let fly=false,upHeld=false;
+function toggleFly(){fly=!fly;P.vel.set(0,0,0);toast(fly?'✈️ Voando · W vai para onde você olha · Espaço sobe':'🚶 Andando',2);const b=$('bFly');if(b)b.classList.toggle('on',fly);}
 const PR=0.3;
 function bodyHit(x,y,z){for(const dx of [-PR,PR])for(const dz of [-PR,PR])for(const h of [0.05,0.55,1.05,1.55,1.75])if(solidAt(x+dx,y+h,z+dz))return true;return false;}
-function resetPlayer(){P.pos.set(0,0,24);P.vel.set(0,0,0);P.yaw=0;P.pitch=-0.06;}
+function resetPlayer(){P.pos.set(0,0,42);P.vel.set(0,0,0);P.yaw=0;P.pitch=0.05;}
 const keys={};let joyX=0,joyY=0,jumpReq=false,lookDX=0,lookDY=0,snapReq=0;
 function updPlayer(dt){
   let ix=0,iz=0;
@@ -717,7 +805,15 @@ function updPlayer(dt){
   const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l;}
   let yaw;
   if(MODE==='vr'){const f=camFwd();yaw=Math.atan2(-f.x,-f.z);}else yaw=P.yaw;
-  const spd=(keys.shift||gp.run)?8:4.6;
+  const spd=gp.run?8:4.6;
+  if(fly){
+    let f;if(MODE==='vr')f=camFwd();else{const cp=Math.cos(P.pitch);f=new V3(-Math.sin(P.yaw)*cp,Math.sin(P.pitch),-Math.cos(P.yaw)*cp);}
+    const fs=gp.run?34:17,rg=new V3(Math.cos(yaw),0,-Math.sin(yaw));
+    const tv=f.multiplyScalar(-iz*fs).addScaledVector(rg,ix*fs);if(keys[' ']||upHeld||gp.jump)tv.y+=fs*0.7;
+    P.vel.lerp(tv,Math.min(1,5*dt));
+    for(const ax of ['x','y','z']){const np=P.pos.clone();np[ax]+=P.vel[ax]*dt;if(!bodyHit(np.x,np.y,np.z))P.pos[ax]=np[ax];else P.vel[ax]=0;}
+    P.onGround=false;jumpReq=false;
+  } else {
   const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
   const tvx=(fx*-iz+rx*ix)*spd,tvz=(fz*-iz+rz*ix)*spd;
   const acc=P.onGround?14:4;P.vel.x+=(tvx-P.vel.x)*Math.min(1,acc*dt);P.vel.z+=(tvz-P.vel.z)*Math.min(1,acc*dt);
@@ -732,7 +828,8 @@ function updPlayer(dt){
       if(ok&&y<=P.pos.y+0.01)P.pos.y=y;P.vel.y=0;P.onGround=true;}else{P.pos.y=ny;P.onGround=false;}}
   else{if(bodyHit(P.pos.x,ny,P.pos.z))P.vel.y=0;else P.pos.y=ny;P.onGround=false;}
   if(bodyHit(P.pos.x,P.pos.y,P.pos.z)){for(let s=1;s<12;s++){if(!bodyHit(P.pos.x,P.pos.y+s*BS,P.pos.z)){P.pos.y+=s*BS;break;}}}
-  P.pos.x=clamp(P.pos.x,-74,74);P.pos.z=clamp(P.pos.z,-74,74);if(P.pos.y<-20){resetPlayer();}
+  }
+  P.pos.x=clamp(P.pos.x,-124,124);P.pos.z=clamp(P.pos.z,-124,124);if(P.pos.y>170){P.pos.y=170;P.vel.y=Math.min(0,P.vel.y);}if(P.pos.y<-20){resetPlayer();}
   // olhar
   if(MODE!=='vr'||!gotOrient){P.yaw-=lookDX+gp.lx*2.6*dt;P.pitch=clamp(P.pitch-lookDY-gp.ly*2.0*dt,-1.45,1.45);}
   lookDX=lookDY=0;
@@ -744,7 +841,7 @@ function pollPad(dt){const r={x:0,y:0,lx:0,ly:0,jump:false,run:false};let gps=[]
     r.x+=dz(g.axes[0]||0);r.y+=dz(g.axes[1]||0);r.lx+=dz(g.axes[2]||0);r.ly+=dz(g.axes[3]||0);
     const b=i=>!!(g.buttons[i]&&g.buttons[i].pressed);r.jump=r.jump||b(0);r.run=r.run||b(10)||b(4);
     const edge=i=>{const was=padPrev[g.index+':'+i];const now=b(i);padPrev[g.index+':'+i]=now;return now&&!was;};
-    if(edge(7))fire(0,0);if(edge(6)){if(held)releaseHeld(14);else grabAt(0,0);}if(edge(5))cut(-0.5,0,0.5,0);
+    if(edge(7))fire(0,0);if(edge(3))toggleFly();if(edge(6)){if(held)releaseHeld(14);else grabAt(0,0);}if(edge(5))cut(-0.5,0,0.5,0);
     if(MODE==='vr'){const sx=g.axes[2]||0;const k='snap'+g.index;if(Math.abs(sx)>0.7&&!padPrev[k]){snapReq+=sx>0?-1:1;padPrev[k]=true;}if(Math.abs(sx)<0.3)padPrev[k]=false;r.lx=0;r.ly=0;}}
   return r;}
 
@@ -804,8 +901,8 @@ function onHand(res,now){
   const canSwipe=!held&&!hand.pinch&&!hand.fist&&(hand.point||hand.sw);
   if(canSwipe){const prev=hand.last;hand.last={t:now,x:hand.tipx,y:hand.tipy};
     if(prev&&now-prev.t<260){const dt=Math.max(0.016,(now-prev.t)/1000),v=Math.hypot(hand.tipx-prev.x,hand.tipy-prev.y)/dt;
-      if(!hand.sw){if(hand.point&&v>2.4&&now>cutCool)hand.sw={ax:prev.x,ay:prev.y,bx:hand.tipx,by:hand.tipy,t:now};}
-      else if(v>1.0){hand.sw.bx=hand.tipx;hand.sw.by=hand.tipy;hand.sw.t=now;}
+      if(!hand.sw){if(hand.point&&v>1.7&&now>cutCool)hand.sw={ax:prev.x,ay:prev.y,bx:hand.tipx,by:hand.tipy,t:now};}
+      else if(v>0.8){hand.sw.bx=hand.tipx;hand.sw.by=hand.tipy;hand.sw.t=now;}
       else endSwipe(now);}}
   else{if(hand.sw)endSwipe(now);hand.last=null;}
   // 2) pinça: desenhar e soltar
@@ -826,7 +923,7 @@ function onHand(res,now){
   handTxt=held?'✊ segurando (abra para arremessar)':hand.sw?'⚔️ cortando!':hand.pinch?'🤏 desenhando o corte':hand.point?'☝️ lâmina (passe rápido)':hand.fist?'✊ punho':hand.open?'✋ mão aberta (empurre!)':hand.victory?'✌️':'🖐️ mão vista';
   drawPreview(L);
 }
-function endSwipe(now){const w=hand.sw;hand.sw=null;if(w&&Math.hypot(w.bx-w.ax,w.by-w.ay)>0.45){cut(w.ax,w.ay,w.bx,w.by);cutCool=now+350;}}
+function endSwipe(now){const w=hand.sw;hand.sw=null;if(w&&Math.hypot(w.bx-w.ax,w.by-w.ay)>0.3){cut(w.ax,w.ay,w.bx,w.by);cutCool=now+350;}}
 function handLost(now){if(hand.sw)endSwipe(now);hand.last=null;hand.seen=false;hand.hist.length=0;hand.sh.length=0;pinchDraw=null;hand.pinch=hand.point=hand.open=false;
   if(held&&hand.fist){releaseHeld(4);}hand.fist=false;handTxt='👀 procurando a mão…';}
 const HC=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
@@ -880,12 +977,16 @@ const btn=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.stopPropagation();
 btn('bFire',()=>fire(0,0));
 btn('bCut',()=>{touchCut=!touchCut;$('bCut').classList.toggle('on',touchCut);toast(touchCut?'✂️ Modo corte: arraste na tela':'Modo corte desligado',1.3);});
 btn('bGrab',()=>{if(held)releaseHeld(16);else grabAt(0,0);$('bGrab').classList.toggle('on',!!held);});
-btn('bJump',()=>{jumpReq=true;});
+btn('bJump',()=>{jumpReq=true;upHeld=true;});
+for(const ev of ['pointerup','pointercancel','pointerleave'])$('bJump').addEventListener(ev,()=>{upHeld=false;});
+btn('bFly',()=>toggleFly());
 btn('bStyle',()=>setStyle(S.style%3+1));
 btn('bReset',()=>{buildWorld();toast('Mundo reconstruído',1.2);});
 btn('bMenu',()=>backToMenu());
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='shift')keys.shift=true;
   if(MODE==='menu')return;
+  if(k==='shift'&&!e.repeat)toggleFly();
+  if(k===' ')e.preventDefault();
   if(k==='1'||k==='2'||k==='3')setStyle(+k);
   if(k==='r')buildWorld();if(k==='f')fire(0,0);if(k==='g'){if(held)releaseHeld(16);else grabAt(0,0);}
   if(k==='v')windKey=true;if(k==='c')prevOn=!prevOn;if(k==='q')snapReq+=1;if(k==='e')snapReq-=1;if(k==='m')backToMenu();});
@@ -906,7 +1007,7 @@ async function start(mode,opts){
   MODE=mode;$('menu').style.display='none';$('hud').style.display=mode==='vr'?'none':'block';$('hint').style.display=mode==='vr'?'none':'block';
   const touchUI=mode==='tela'&&isTouch;
   $('hint').classList.toggle('top',touchUI);document.body.classList.toggle('touch',touchUI);
-  $('joy').style.display=touchUI?'block':'none';for(const id of ['bFire','bCut','bGrab','bJump'])$(id).style.display=touchUI?'flex':'none';
+  $('joy').style.display=touchUI?'block':'none';for(const id of ['bFire','bCut','bGrab','bJump','bFly'])$(id).style.display=touchUI?'flex':'none';
   for(const id of ['bStyle','bReset','bMenu'])$(id).style.display=mode==='tela'?'flex':'none';
   $('cross').style.display=mode==='tela'&&!isTouch?'block':'none';reticle.visible=mode==='vr'||(mode==='tela'&&isTouch);
   $('divider').style.display=mode==='vr'?'block':'none';
@@ -928,15 +1029,15 @@ async function start(mode,opts){
   }
 }
 function backToMenu(){MODE='menu';if(held){held.c.mode='free';held=null;}if(locked())document.exitPointerLock();$('menu').style.display='flex';
-  for(const id of ['hud','hint','cross','divider','joy','prev'])$(id).style.display='none';for(const id of ['bFire','bCut','bGrab','bJump','bStyle','bReset','bMenu'])$(id).style.display='none';reticle.visible=false;}
+  for(const id of ['hud','hint','cross','divider','joy','prev'])$(id).style.display='none';for(const id of ['bFire','bCut','bGrab','bJump','bFly','bStyle','bReset','bMenu'])$(id).style.display='none';reticle.visible=false;}
 $('playTela').addEventListener('click',()=>start('tela'));
 $('playVR').addEventListener('click',()=>start('vr'));
 setInterval(()=>{$('rotate').style.display=(MODE==='vr'&&innerHeight>innerWidth)?'flex':'none';},500);
 
 const HINTS={
-  pc:['Clique na tela para usar o mouse · WASD anda · Espaço pula','Clique = bola de fogo · segure e arraste = corte','Botão direito = agarrar um pedaço · de novo = arremessar','Mão na câmera: ☝️ passe o dedo rápido = corte','🤏 Pinça: desenhe a linha e solte para cortar','✋ Empurre a mão aberta (ou ✌️) = bola de fogo','✊ Feche a mão mirando = agarrar · abra = arremessar','Corte a base da torre e veja ela tombar','Teclas 1 2 3 trocam o visual · R reconstrói · V sopra'],
-  touch:['Analógico à esquerda anda · arraste à direita para olhar','Toque rápido = bola de fogo onde tocou','✂️ liga o modo corte: arraste para cortar','✊ agarra o que está no centro · toque de novo para arremessar','Mão na câmera: ☝️ passe o dedo rápido = corte','✋ Empurre a mão aberta (ou ✌️) = bola de fogo','Corte a base da torre e veja ela tombar','🎨 troca o visual · ↻ reconstrói o mundo'],
-  vr:['Cabeça olha · controle ou teclado anda','☝️ dedo rápido = corte · 🤏 pinça = desenhar o corte','✋ Empurre a mão = bola de fogo · ✊ agarrar','Toque na tela = bola de fogo no centro']};
+  pc:['Clique na tela para usar o mouse · WASD anda · Espaço pula','Shift = voar (Shift de novo = andar)','Acerte o cristal rosa embaixo da ilha flutuante','Clique = bola de fogo · segure e arraste = corte','Botão direito = agarrar um pedaço · de novo = arremessar','Mão na câmera: ☝️ passe o dedo rápido = corte','🤏 Pinça: desenhe a linha e solte para cortar','✋ Empurre a mão aberta (ou ✌️) = bola de fogo','✊ Feche a mão mirando = agarrar · abra = arremessar','Corte a base da torre e veja ela tombar','Teclas 1 2 3 trocam o visual · R reconstrói · V sopra'],
+  touch:['Analógico à esquerda anda · arraste à direita para olhar','✈️ liga o voo · segure ⤒ para subir','Acerte o cristal rosa embaixo da ilha flutuante','Toque rápido = bola de fogo onde tocou','✂️ liga o modo corte: arraste para cortar','✊ agarra o que está no centro · toque de novo para arremessar','Mão na câmera: ☝️ passe o dedo rápido = corte','✋ Empurre a mão aberta (ou ✌️) = bola de fogo','Corte a base da torre e veja ela tombar','🎨 troca o visual · ↻ reconstrói o mundo'],
+  vr:['Cabeça olha · controle ou teclado anda','Shift ou botão Y = voar','☝️ dedo rápido = corte · 🤏 pinça = desenhar o corte','✋ Empurre a mão = bola de fogo · ✊ agarrar','Toque na tela = bola de fogo no centro']};
 let hintI=0,hintT=0;
 
 /* ======================= render e laço ======================= */
@@ -948,18 +1049,20 @@ function render(){const w=innerWidth,h=innerHeight;renderer.info.reset();
     renderer.setScissorTest(true);renderer.setScissor(0,0,w/2,h);renderer.setViewport(0,0,w/2,h);renderer.render(scene,stereo.cameraL);
     renderer.setScissor(w/2,0,w/2,h);renderer.setViewport(w/2,0,w/2,h);renderer.render(scene,stereo.cameraR);renderer.setScissorTest(false);}
   else{camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setViewport(0,0,w,h);renderer.render(scene,camera);}}
-let fps=0,fN=0,fT=nowMs(),hudT=0,menuT=0;
+let fps=0,fN=0,fT=nowMs(),hudT=0,menuT=0,anchT=0;
 function tick(dt){
   const now=nowMs();
-  if(MODE==='menu'){menuT+=dt;const a=menuT*0.06,cx=6,cz=-14;rig.position.set(cx+Math.sin(a)*58,13,cz+Math.cos(a)*58);rig.rotation.set(0,Math.atan2(rig.position.x-cx,rig.position.z-cz),0);camera.rotation.set(-0.17,0,0);camera.quaternion.setFromEuler(camera.rotation);}
+  if(MODE==='menu'){menuT+=dt;const a=menuT*0.05+0.4,cx=0,cz=-20;rig.position.set(cx+Math.sin(a)*100,30,cz+Math.cos(a)*100);rig.rotation.set(0,Math.atan2(rig.position.x-cx,rig.position.z-cz),0);camera.rotation.set(-0.16,0,0);camera.quaternion.setFromEuler(camera.rotation);}
   else{updPlayer(dt);updHead();detect(now);if(hand.sw&&now-hand.sw.t>220)endSwipe(now);}
   scene.updateMatrixWorld();
+  const dts=slowT>0?dt*0.3:dt;slowT=Math.max(0,slowT-dt);
   updHeld(dt);
-  for(const c of chunks)updChunk(c,dt);
+  for(const c of chunks)updChunk(c,dts);
   for(let i=chunks.length-1;i>=0;i--)if(chunks[i].dead){removeChunkMesh(chunks[i]);chunks.splice(i,1);}
   if(dirtyConn&&now-lastSettle>150)settle();
   else if(!dirtyConn&&BN-aliveN>6000&&!held)compactStatic();
-  updWind(dt);updDebris(dt);updFB(dt);updPS(glowP,dt);updPS(dustP,dt);flushStatic();
+  updWind(dts);updDebris(dts);updFB(dts);updPS(glowP,dts);updPS(dustP,dts);flushStatic();
+  if(now-anchT>110){anchT=now;for(const a of ANCH)if(grid.has(cellKeyW(a[0],a[1],a[2])))for(let k=0;k<2;k++)emit(glowP,a[0]+(Math.random()-0.5)*3,a[1]+(Math.random()-0.5)*5,a[2]+(Math.random()-0.5)*3,0,0.7,0,1,0.35,1,0.4,1.3,-0.2,0.5,0);}
   // traços
   if(pinchDraw&&MODE!=='menu')setRibbon(drawRib,pinchDraw.ax,pinchDraw.ay,pinchDraw.bx,pinchDraw.by,2,0.012);
   else if(hand.sw&&MODE!=='menu')setRibbon(drawRib,hand.sw.ax,hand.sw.ay,hand.sw.bx,hand.sw.by,2,0.016);
@@ -975,6 +1078,7 @@ function tick(dt){
   fN++;if(now-fT>1000){fps=Math.round(fN*1000/(now-fT));fN=0;fT=now;}
   if(MODE!=='menu'&&now-hudT>250){hudT=now;
     let t=`Magia de Blocos v${VERSION} · ${fps} fps\nBlocos: ${aliveN} · destroços: ${D.n} · pedaços: ${chunks.length}`;
+    if(fly)t+='\n✈️ voando (Shift = andar)';
     t+=`\nMão: ${S.useCam?(recognizer?(hand.seen?handTxt:'👀 procurando a mão…'):handStatus):'câmera desligada'}`;
     if(micAn||windKey)t+=`\nSopro: ${'▮'.repeat(Math.round(wind*10))}${'▯'.repeat(10-Math.round(wind*10))}`;
     $('hud').textContent=t;
