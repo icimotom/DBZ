@@ -43,11 +43,18 @@ details li{margin:3px 0}
 #bStyle{right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top))}
 #bReset{right:calc(10px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top))}
 #bMenu{right:calc(10px + env(safe-area-inset-right));top:calc(110px + env(safe-area-inset-top))}
-#hint.top{bottom:calc(176px + env(safe-area-inset-bottom));max-width:56vw;font-size:13px}
+#hint.top{bottom:calc(278px + env(safe-area-inset-bottom));max-width:80vw;font-size:13px}
 body.touch #hud{font-size:11px}
 body.touch #prev{left:10px;right:auto;top:calc(78px + env(safe-area-inset-top));width:120px;height:90px}
 #toast.vr{left:0;right:0;transform:none;display:flex;justify-content:space-around}
-@media (orientation:landscape){#bReset{right:calc(60px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top))}#bMenu{right:calc(110px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top))}#hint.top{bottom:calc(12px + env(safe-area-inset-bottom));max-width:48vw}}
+@media (orientation:landscape){body.touch div.tut{top:calc(8px + env(safe-area-inset-top));max-width:44vw;font-size:13px}#bReset{right:calc(60px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top))}#bMenu{right:calc(110px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top))}#hint.top{bottom:calc(12px + env(safe-area-inset-bottom));max-width:48vw}}
+#bMet{right:calc(92px + env(safe-area-inset-right));bottom:calc(204px + env(safe-area-inset-bottom))}
+.tut{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;top:calc(10px + env(safe-area-inset-top));z-index:7;max-width:min(540px,62vw);background:rgba(16,20,38,.86);border:1px solid #ffd36b;border-radius:14px;padding:8px 14px 6px;text-align:center;white-space:pre-line;font-size:15px;line-height:1.35;display:none}
+.tut b{display:block;color:#ffd36b;font-size:12px;letter-spacing:.5px}
+.tut small{display:block;opacity:.6;font-size:11px;margin-top:3px}
+body.touch .tut{top:calc(172px + env(safe-area-inset-top));max-width:88vw;font-size:14px}
+#tut.vr{right:50%;max-width:40vw}
+#tut2{left:50%;max-width:40vw}
 #divider{position:fixed;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#000;z-index:4;display:none}
 #rotate{position:fixed;inset:0;z-index:40;background:#111c;display:none;align-items:center;justify-content:center;font-size:20px;text-align:center;padding:20px}
 #cam{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -58,13 +65,14 @@ body.touch #prev{left:10px;right:auto;top:calc(78px + env(safe-area-inset-top));
 <video id="cam" playsinline muted autoplay></video>
 
 <div id="menu"><div class="card">
-  <h1>Magia de Blocos<span class="ver">versão 2</span></h1>
+  <h1>Magia de Blocos<span class="ver">versão 4</span></h1>
   <div class="sub">Corte, exploda e arremesse um mundo de blocos com as mãos.</div>
   <button class="big" id="playTela">▶️ Jogar na tela<small>celular ou computador · câmera da frente</small></button>
   <button class="big alt" id="playVR">🥽 Jogar no óculos<small>tela dividida · câmera de trás · cabeça olha</small></button>
   <div class="row">
     <label><input type="checkbox" id="optCam" checked> ✋ Usar a câmera para as mãos</label>
     <label><input type="checkbox" id="optMic"> 🌬️ Soprar no microfone</label>
+    <label><input type="checkbox" id="optTut"> 🎓 Tutorial guiado</label>
   </div>
   <div class="row">
     <label>Visual <select id="optStyle"><option value="1">1 · Cor lisa</option><option value="2">2 · Pixel</option><option value="3">3 · Contorno</option></select></label>
@@ -73,15 +81,18 @@ body.touch #prev{left:10px;right:auto;top:calc(78px + env(safe-area-inset-top));
   <div id="status"></div>
   <details><summary>Como jogar</summary>
     <ul>
-      <li><b>Mão na câmera</b>: ☝️ apontar mostra a lâmina · passar o dedo rápido = <b>corte</b></li>
-      <li>🤏 Pinça: segure, desenhe a linha do corte e solte</li>
-      <li>✋ Empurrar a mão aberta (ou fazer ✌️) = <b>bola de fogo</b></li>
-      <li>✊ Fechar a mão mirando algo = <b>agarrar um pedaço</b> · abrir = arremessar</li>
-      <li>🌬️ Soprar no microfone = <b>vento</b> (arranca folhas e espalha destroços)</li>
-      <li><b>Celular</b>: analógico à esquerda anda · arrastar à direita olha · ✈️ voa (segure ⤒ para subir) · toque rápido = bola de fogo · ✂️ liga o modo corte · ✊ agarra o que está no centro</li>
-      <li><b>Computador</b>: clique na tela · WASD anda · <b>Shift liga/desliga o voo</b> · Espaço pula (voando: sobe) · clique = bola de fogo · segurar e arrastar = corte · botão direito = agarrar/arremessar · 1 2 3 = visual · R = reconstruir</li>
-      <li><b>Óculos</b>: cabeça olha · controle ou teclado Bluetooth anda · Q/E ou analógico direito giram · toque na tela = bola de fogo</li>
-      <li>O que perde o apoio cai de verdade: corte a base da torre e ela tomba. A ilha flutuante cai se você destruir o cristal rosa embaixo dela.</li>
+      <li><b>Corte</b>: passe a mão bem rápido de um lado ao outro (qualquer mão aberta ou apontando), como um tapa no ar. A lâmina atravessa a peça inteira.</li>
+      <li>🤏 Pinça: segure, desenhe a linha do corte e solte (corte com precisão)</li>
+      <li>✊ <b>Punho fechado = neutro</b>: mão parada, não faz nada (evita confundir com as outras magias)</li>
+      <li>🤙 <b>Dedinho sozinho = rajada</b>: metralha os blocos do enxame</li>
+      <li>✋ <b>Empurrar a mão aberta = meteoro</b>: lança o enxame inteiro de uma vez (sem enxame, vira bola de fogo)</li>
+      <li>✌️ = fogo/gelo/raio (o que estiver selecionado) · 🤟 <b>3 alemão (polegar+indicador+médio) = troca a magia</b> entre 🔥 fogo, ❄️ gelo e ⚡ raio</li>
+      <li>👍 <b>Joia = controle rápido de voo</b>: joia pra cima com a mão no centro da tela não mexe, subir/descer a mão sobe/desce e anda de lado; joia pra baixo = dá ré; joia de lado (qualquer lado) = avança</li>
+      <li>🌬️ soprar no microfone = vento</li>
+      <li><b>Computador</b>: clique na tela · WASD anda · <b>Shift liga/desliga o voo</b> · Espaço pula (voando: sobe) · clique = magia selecionada · segurar e arrastar = corte · <b>botão direito (segurar) = sugar</b> · <b>X (segurar) = rajada</b> · <b>F = meteoro</b> · 1 2 3 = visual · R = reconstruir · T = pular passo do tutorial</li>
+      <li><b>Celular</b>: analógico anda · arrastar olha · toque rápido = magia selecionada · ✂️ modo corte · segurar ✊ = sugar · ☄️ = meteoro · ✈️ voa (segure ⤒ para subir)</li>
+      <li><b>Óculos</b>: cabeça olha · controle ou teclado Bluetooth anda · Q/E ou analógico direito giram · controle: RT fogo, LT sugar, X rajada, LB meteoro, RB corte, Y voo</li>
+      <li>O que perde o apoio cai de verdade. A ilha flutuante cai se você destruir o cristal rosa embaixo dela.</li>
     </ul>
   </details>
 </div></div>
@@ -98,6 +109,9 @@ body.touch #prev{left:10px;right:auto;top:calc(78px + env(safe-area-inset-top));
 <button class="tb" id="bGrab">✊</button>
 <button class="tb" id="bJump">⤒</button>
 <button class="tb" id="bFly">✈️</button>
+<button class="tb" id="bMet">☄️</button>
+<div class="tut" id="tut"><b></b><span></span><small>T ou toque aqui = pular este passo</small></div>
+<div class="tut" id="tut2"><b></b><span></span></div>
 <button class="tb sm" id="bStyle">🎨</button>
 <button class="tb sm" id="bReset">↻</button>
 <button class="tb sm" id="bMenu">☰</button>
@@ -108,7 +122,7 @@ body.touch #prev{left:10px;right:auto;top:calc(78px + env(safe-area-inset-top));
 'use strict';
 (function(){
 if(!window.THREE){document.getElementById('status').textContent='❌ Não consegui carregar o motor 3D. Confira a internet e recarregue.';return;}
-const VERSION=2;
+const VERSION=4;
 const $=id=>document.getElementById(id);
 const V3=THREE.Vector3, Q4=THREE.Quaternion;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -124,7 +138,7 @@ try{Object.assign(S,JSON.parse(localStorage.getItem('magiablocos')||'{}'));}catc
 function saveS(){try{localStorage.setItem('magiablocos',JSON.stringify(S));}catch(e){}}
 const QUAL={baixa:{pr:1,trees:10,debris:1500,far:140},media:{pr:1.5,trees:20,debris:3000,far:190},alta:{pr:2,trees:30,debris:5000,far:240}};
 let Qc=QUAL[S.quality]||QUAL.media;
-$('optCam').checked=S.useCam; $('optMic').checked=S.useMic; $('optStyle').value=String(S.style); $('optQ').value=S.quality;
+$('optCam').checked=S.useCam; $('optMic').checked=S.useMic; $('optTut').checked=!S.tutDone; $('optStyle').value=String(S.style); $('optQ').value=S.quality;
 
 /* ======================= motor ======================= */
 const canvas=$('c');
@@ -379,6 +393,8 @@ function generate(){
   genAqueduct(r,56,-16,68);
   genStatue(r,96,44);
   genIsland(r,-84,80,60,18);
+  for(const px of [-10,-1,8]){for(let y=0;y<20;y++)for(let x=0;x<3;x++)for(let z=0;z<3;z++)gAdd(px+x,y,52+z,vary(PAL.stone[(y>>2)%4],0.06,r));for(let x=-1;x<4;x++)for(let z=-1;z<4;z++)gAdd(px+x,20,52+z,vary(PAL.stoneDark,0.05,r));}
+  FOOT.push([-8,8,23,30]);
   genHouse(r,18,30,false); genHouse(r,27,40,true); genHouse(r,14,49,false); genHouse(r,-18,28,true); genHouse(r,-27,42,false);
   let placed=0,tries=0;
   while(placed<Qc.trees&&tries<900){tries++;const a=r()*Math.PI*2,d=18+r()*82,x=Math.cos(a)*d,z=Math.sin(a)*d;
@@ -387,7 +403,7 @@ function generate(){
     FOOT.push([x-3,x+3,z-3,z+3]); genTree(r,x,z); placed++;}
 }
 function buildWorld(){
-  for(const c of chunks)removeChunkMesh(c); chunks.length=0; held=null; D.n=0; for(const p of [glowP,dustP])p.n=0;
+  for(const c of chunks)removeChunkMesh(c); chunks.length=0; held=null; D.n=0; SW.n=0; shots.length=0; met=null; for(const p of [glowP,dustP])p.n=0;
   for(const f of fbs)scene.remove(f.m); fbs.length=0;
   generate();
   BN=gen.n; CAP=BN+22000; aliveN=BN;
@@ -622,7 +638,7 @@ function tone(f0,f1,dur,vol){if(!actx)return;try{const t=actx.currentTime,o=actx
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+dur+0.05);}catch(e){}}
 const sfx={cut:()=>{nz(0.3,900,5200,'bandpass',0.55,0.9);tone(1400,500,0.18,0.06);},fire:()=>nz(0.35,250,1400,'bandpass',0.4,1.4),
   boom:()=>{nz(1.2,1000,55,'lowpass',0.95,0.7);tone(110,35,0.7,0.5);},crash:v=>nz(0.5+v*0.6,700,70,'lowpass',0.18+v*0.6,0.6),
-  grab:()=>tone(180,420,0.3,0.15),throw:()=>nz(0.4,300,2400,'bandpass',0.45,1),wind:v=>nz(0.5,300,900,'bandpass',0.08+v*0.25,0.6)};
+  grab:()=>tone(180,420,0.3,0.15),suck:()=>nz(0.3,1400,300,'bandpass',0.13,2),shot:()=>nz(0.08,1900,600,'bandpass',0.16,1),ok:()=>{tone(660,660,0.1,0.12);setTimeout(()=>tone(990,990,0.16,0.12),90);},throw:()=>nz(0.4,300,2400,'bandpass',0.45,1),wind:v=>nz(0.5,300,900,'bandpass',0.08+v*0.25,0.6)};
 
 /* ======================= câmera, raios e utilidades ======================= */
 const _cw=new V3();
@@ -642,7 +658,7 @@ function raycast(o,d,maxD){
     if(tmx<tmy&&tmx<tmz){x+=sx;t=tmx;tmx+=tdx;}else if(tmy<tmz){y+=sy;t=tmy;tmy+=tdy;}else{z+=sz;t=tmz;tmz+=tdz;}
   }
   return null;}
-let shake=0;const STAT={cuts:0,lastCut:0,fires:0,grabs:0,throws:0};
+let shake=0,freezeT=0,fovKick=0;const STAT={cuts:0,lastCut:0,cutHits:0,fires:0,grabs:0,throws:0,shots:0,meteors:0,sucked:0};
 function toast(t,sec){const e=$('toast');e.classList.toggle('vr',MODE==='vr');if(MODE==='vr'){e.innerHTML='';for(let k=0;k<2;k++){const sp=document.createElement('span');sp.textContent=t;e.appendChild(sp);}}else e.textContent=t;e.style.opacity=1;clearTimeout(toast._t);toast._t=setTimeout(()=>e.style.opacity=0,(sec||1.6)*1000);}
 
 /* ======================= traços de luz (lâmina) ======================= */
@@ -673,6 +689,7 @@ let cutJustT=0,slowT=0;
 const HOT=new THREE.Color(0xff7a1f),HOT2=new THREE.Color(0xffd98a);
 function cut(ax,ay,bx,by){
   camera.updateMatrixWorld();
+  {const an=Math.abs(Math.atan2((by-ay)*innerHeight,(bx-ax)*(MODE==='vr'?innerWidth/2:innerWidth)));if(an<0.2||an>Math.PI-0.2)ay=by=(ay+by)/2;else if(Math.abs(an-Math.PI/2)<0.2)ax=bx=(ax+bx)/2;}
   const ex=(bx-ax)*0.12,ey=(by-ay)*0.12;ax-=ex;ay-=ey;bx+=ex;by+=ey;
   const o=camWorld().clone(),dA=rayDir(ax,ay),dB=rayDir(bx,by),n=new V3().crossVectors(dA,dB),fw=camFwd();
   slashSeg=[ax,ay,bx,by];slashT=0.4;sfx.cut();STAT.cuts++;
@@ -699,41 +716,58 @@ function cut(ax,ay,bx,by){
     if(sparks<700&&Math.random()<0.75){sparks++;emitSpark(x,y,z,(Math.random()-0.5)*4,Math.random()*3,(Math.random()-0.5)*4);}}
   if(cutL.length){cx/=cutL.length;cy/=cutL.length;cz/=cutL.length;flash.position.set(cx,cy,cz);flashLevel=Math.max(flashLevel,4);
     const sw=new V3().subVectors(dB,dA),hf=horiz(fw)||new V3(0,0,-1),hs=horiz(sw)||new V3();
-    markDirty(hf.multiplyScalar(0.6).addScaledVector(hs,0.8),null);cutJustT=nowMs();shake=Math.max(shake,0.3);}
+    markDirty(hf.multiplyScalar(0.6).addScaledVector(hs,0.8),null);cutJustT=nowMs();shake=Math.max(shake,0.3);STAT.cutHits++;if(cutL.length>60)freezeT=0.045;}
   STAT.lastCut=cutL.length;return cutL.length;
 }
 
-/* ======================= MAGIA 2: bola de fogo ======================= */
+/* ======================= MAGIA 2: fogo / gelo / raio (3 alemão troca) ======================= */
 const fbs=[];
-const fbGeo=new THREE.SphereGeometry(0.3,12,8),fbMat=new THREE.MeshBasicMaterial({color:0xffd080,fog:false});
+const MAGICN=['🔥 Fogo','❄️ Gelo','⚡ Raio'];let magicIdx=0;
+const fbGeo=new THREE.SphereGeometry(0.3,12,8),fbMat=new THREE.MeshBasicMaterial({color:0xffd080,fog:false}),fbMatIce=new THREE.MeshBasicMaterial({color:0x9fe0ff,fog:false});
 function fire(nx,ny){
-  camera.updateMatrixWorld();const o=camWorld().clone(),dir=rayDir(nx,ny);
+  if(magicIdx===2)return lightning(nx,ny);
+  camera.updateMatrixWorld();const o=camWorld().clone(),dir=magnet(o,rayDir(nx,ny));
   const hit=raycast(o,dir,170);const start=o.clone().addScaledVector(dir,0.9);start.y-=0.25;
   const target=hit?hit.p:o.clone().addScaledVector(dir,170);
-  const m=new THREE.Mesh(fbGeo,fbMat);m.position.copy(start);scene.add(m);
-  fbs.push({m,p:start,target,dir:target.clone().sub(start).normalize(),dist:start.distanceTo(target),t:0,speed:46});sfx.fire();STAT.fires++;
+  const m=new THREE.Mesh(fbGeo,magicIdx===1?fbMatIce:fbMat);m.position.copy(start);scene.add(m);
+  fbs.push({m,p:start,target,dir:target.clone().sub(start).normalize(),dist:start.distanceTo(target),t:0,speed:46,kind:magicIdx===1?'gelo':'fogo'});sfx.fire();STAT.fires++;
+}
+function lightning(nx,ny){
+  camera.updateMatrixWorld();const o=camWorld().clone(),dir=magnet(o,rayDir(nx,ny));
+  const hit=raycast(o,dir,170);const target=hit?hit.p:o.clone().addScaledVector(dir,170);
+  for(let q=0;q<22;q++){const h=target.y+2+q*2.2;emit(glowP,target.x+(Math.random()-0.5)*0.4,h,target.z+(Math.random()-0.5)*0.4,0,-3,0,0.75,0.8,1,0.3,0.15,0,2,0);}
+  flash.position.copy(target);flashLevel=Math.max(flashLevel,5);shake=Math.max(shake,0.5*proximity(target));sfx.fire();STAT.fires++;
+  explode(target,4.4,false,'raio');
 }
 function updFB(dt){let lit=0;
   for(let i=0;i<fbs.length;i++){const f=fbs[i];const st=f.speed*dt;f.t+=st;f.p.addScaledVector(f.dir,st);f.m.position.copy(f.p);
     for(let k=0;k<4;k++)emit(glowP,f.p.x+(Math.random()-0.5)*0.3,f.p.y+(Math.random()-0.5)*0.3,f.p.z+(Math.random()-0.5)*0.3,(Math.random()-0.5),(Math.random()-0.5)+0.6,(Math.random()-0.5),1,0.45+Math.random()*0.3,0.1,0.5+Math.random()*0.4,0.35,0,1.5,0.8);
     flash.position.copy(f.p);lit=Math.max(lit,1.6);
-    if(f.t>=f.dist){explode(f.target,3.3);scene.remove(f.m);fbs.splice(i,1);i--;}}
+    if(f.t>=f.dist){explode(f.target,3.3,false,f.kind);scene.remove(f.m);fbs.splice(i,1);i--;}}
   flashLevel=Math.max(flashLevel-dt*5,lit);flash.intensity=flashLevel;}
 let flashLevel=0;
-function explode(p,R){
-  const rc=Math.ceil(R*IBS),cx=Math.floor(p.x*IBS),cy=Math.floor(p.y*IBS),cz=Math.floor(p.z*IBS);let removed=0;
+function magnet(o,dir){ // a mira "gruda" no ponto fraco (cristal) quando passa perto
+  for(const a of ANCH){if(!grid.has(cellKeyW(a[0],a[1],a[2])))continue;const v=new V3(a[0]-o.x,a[1]-o.y,a[2]-o.z),d=v.length();if(d>1&&d<220&&dir.angleTo(v)<0.1)return v.divideScalar(d);}
+  return dir;}
+let lastSmall=0;
+function explode(p,R,small,kind){
+  const pc=()=>kind==='gelo'?[0.35+Math.random()*0.25,0.75+Math.random()*0.2,1]:kind==='raio'?[0.65+Math.random()*0.3,0.68+Math.random()*0.3,1]:[1,0.35+Math.random()*0.45,0.08];
+  const rc=Math.ceil(R*IBS),cx=Math.floor(p.x*IBS),cy=Math.floor(p.y*IBS),cz=Math.floor(p.z*IBS);let removed=0;const k=R/3.3;
   for(let dx=-rc;dx<=rc;dx++)for(let dy=-rc;dy<=rc;dy++)for(let dz=-rc;dz<=rc;dz++){
     const j=grid.get(key(cx+dx,cy+dy,cz+dz));if(j===undefined)continue;
     const x=bcx(j),y=bcy(j),z=bcz(j),ddx=x-p.x,ddy=y-p.y,ddz=z-p.z,d=Math.hypot(ddx,ddy,ddz);
     if(d>R*(0.8+Math.random()*0.35))continue;const col=BC[j];removeStatic(j);removed++;
-    const sp=(9+Math.random()*9)*(1-d/R*0.5)/Math.max(0.3,d);
-    if(!spawnDebris(x,y,z,ddx*sp,ddy*sp+4+Math.random()*4,ddz*sp,col))emitDust(x,y,z,1);}
-  for(let k=0;k<140;k++){const a=Math.random()*6.283,b=Math.random()*3.14,s=4+Math.random()*10;
-    emit(glowP,p.x,p.y,p.z,Math.cos(a)*Math.sin(b)*s,Math.cos(b)*s+3,Math.sin(a)*Math.sin(b)*s,1,0.35+Math.random()*0.45,0.08,0.7+Math.random()*0.9,0.4+Math.random()*0.5,4,2.5,0.6);}
-  for(let k=0;k<45;k++){const g=0.35+Math.random()*0.2;emit(dustP,p.x+(Math.random()-0.5)*2,p.y+(Math.random()-0.5)*2,p.z+(Math.random()-0.5)*2,(Math.random()-0.5)*4,1+Math.random()*3,(Math.random()-0.5)*4,g,g,g,2.5+Math.random()*2,2+Math.random()*2,-0.6,1.3,1.8);}
+    const sp=(9+Math.random()*9)*(1-d/R*0.5)/Math.max(0.3,d)*Math.min(2,Math.max(0.6,k));
+    if(!spawnDebris(x,y,z,ddx*sp,ddy*sp+4+Math.random()*4,ddz*sp,col)&&Math.random()<0.15)emitDust(x,y,z,1);}
+  const ng=small?12:Math.min(420,Math.round(140*k*k)),nd=small?4:Math.min(160,Math.round(45*k*k));
+  for(let q=0;q<ng;q++){const a=Math.random()*6.283,b=Math.random()*3.14,sv=(4+Math.random()*10)*Math.max(0.5,k);
+    emit(glowP,p.x,p.y,p.z,Math.cos(a)*Math.sin(b)*sv,Math.cos(b)*sv+3,Math.sin(a)*Math.sin(b)*sv,...pc(),(0.7+Math.random()*0.9)*Math.max(0.6,k),0.4+Math.random()*0.5,4,2.5,0.6);}
+  for(let q=0;q<nd;q++){const g=0.35+Math.random()*0.2;emit(dustP,p.x+(Math.random()-0.5)*R,p.y+(Math.random()-0.5)*R,p.z+(Math.random()-0.5)*R,(Math.random()-0.5)*4,1+Math.random()*3,(Math.random()-0.5)*4,g,g,g,2.5+Math.random()*2,2+Math.random()*2,-0.6,1.3,1.8);}
   for(let i=0;i<D.n;i++){const dx=D.px[i]-p.x,dy=D.py[i]-p.y,dz=D.pz[i]-p.z,d=Math.hypot(dx,dy,dz);if(d<R*2.5){const f=14/(1+d*d)/Math.max(0.2,d);D.vx[i]+=dx*f;D.vy[i]+=dy*f+3;D.vz[i]+=dz*f;D.rest[i]=0;}}
   for(const c of chunks){const d=c.pos.distanceTo(p);if(d<R*4&&c.mode==='free'){tA.subVectors(c.pos,p).normalize().multiplyScalar(30/(c.n**0.5)/(1+d*0.3));c.vel.add(tA);}}
-  flash.position.copy(p);flashLevel=6;shake=Math.max(shake,0.9*proximity(p));sfx.boom();
+  flash.position.copy(p);
+  if(small){flashLevel=Math.max(flashLevel,2.5);shake=Math.max(shake,0.15*proximity(p));const t=nowMs();if(t-lastSmall>90){lastSmall=t;sfx.crash(0.35);}}
+  else{flashLevel=6+k;shake=Math.max(shake,Math.min(1.6,0.9*k)*proximity(p));sfx.boom();freezeT=R>5?0.09:0.05;fovKick=Math.max(fovKick,R>5?10:4);}
   if(removed)markDirty(null,p);
   return removed;
 }
@@ -762,6 +796,75 @@ function releaseHeld(extra){
   if(h.length>=2){const a=h[0],b=h[h.length-1],dt=Math.max(0.03,(b.t-a.t)/1000);v.subVectors(b.p,a.p).divideScalar(dt).multiplyScalar(1.5);}
   v.addScaledVector(camFwd(),extra||7);v.y+=2;if(v.length()>45)v.setLength(45);
   c.vel.copy(v);c.w.set(Math.random()-0.5,Math.random()-0.5,Math.random()-0.5).multiplyScalar(2.5);c.mode='free';held=null;sfx.throw();STAT.throws++;}
+
+/* ======================= MAGIA 3b: enxame de destroços (sugar, rajada, meteoro) ======================= */
+const SWMAX=600;
+const SW={n:0,px:new Float32Array(SWMAX),py:new Float32Array(SWMAX),pz:new Float32Array(SWMAX),vx:new Float32Array(SWMAX),vy:new Float32Array(SWMAX),vz:new Float32Array(SWMAX),ph:new Float32Array(SWMAX),col:new Uint32Array(SWMAX)};
+function mkInst(n){const m=new THREE.InstancedMesh(boxGeo,debrisMat,n);m.frustumCulled=false;m.count=0;m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3);
+  m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.instanceColor.setUsage(THREE.DynamicDrawUsage);scene.add(m);return m;}
+const swMesh=mkInst(SWMAX),shotMesh=mkInst(64);
+const swCap=()=>S.quality==='baixa'?250:S.quality==='media'?400:600;
+function swAdd(x,y,z,col){if(SW.n>=swCap())return false;const i=SW.n++;SW.px[i]=x;SW.py[i]=y;SW.pz[i]=z;SW.vx[i]=(Math.random()-0.5)*5;SW.vy[i]=2+Math.random()*4;SW.vz[i]=(Math.random()-0.5)*5;SW.ph[i]=Math.random()*6.283;SW.col[i]=col;return true;}
+const suckSrc={m:false,k:false,b:false,p:false},shootSrc={k:false,p:false};
+let handShoot=false,met=null,lastShot=0,lastRip=0,lastSuckS=0;const shots=[];
+const handLive=()=>hand.seen&&nowMs()-hand.lastSeen<400;
+const isSucking=()=>MODE!=='menu'&&!met&&(suckSrc.m||suckSrc.k||suckSrc.b||suckSrc.p);
+const isShooting=()=>MODE!=='menu'&&!met&&(shootSrc.k||shootSrc.p||(handLive()&&handShoot));
+function aimNdc(){return (MODE!=='menu'&&handLive())?[hand.cx,hand.cy]:[0,0];}
+function launchMeteor(nx,ny){
+  if(met||SW.n<5)return false;camera.updateMatrixWorld();const o=camWorld().clone(),dir=magnet(o,rayDir(nx,ny));
+  const hit=raycast(o,dir,220),target=hit?hit.p:o.clone().addScaledVector(dir,220),p=o.clone().addScaledVector(dir,4.2);
+  met={p,target,dir:target.clone().sub(p).normalize(),dist:p.distanceTo(target),t:0,n:SW.n};STAT.meteors++;sfx.throw();fovKick=Math.max(fovKick,5);return true;}
+function fireOrMeteor(nx,ny){if(!launchMeteor(nx,ny))fire(nx,ny);}
+const _so=new V3(),_sd=new V3(),_sr=new V3(),_su=new V3(),_sc=new V3();
+function setBox(a,o,x,y,z,rx,ry,s){const cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry);
+  a[o]=cy*s;a[o+1]=0;a[o+2]=-sy*s;a[o+3]=0;a[o+4]=sy*sx*s;a[o+5]=cx*s;a[o+6]=cy*sx*s;a[o+7]=0;a[o+8]=sy*cx*s;a[o+9]=-sx*s;a[o+10]=cy*cx*s;a[o+11]=0;a[o+12]=x;a[o+13]=y;a[o+14]=z;a[o+15]=1;}
+function updSwarm(dt,dts){
+  camera.updateMatrixWorld();_so.copy(camWorld());const an=aimNdc();rayDir(an[0],an[1],_sd);
+  _sr.crossVectors(_sd,UP);if(_sr.lengthSq()<1e-6)_sr.set(1,0,0);_sr.normalize();_su.crossVectors(_sr,_sd);
+  _sc.copy(_so).addScaledVector(_sd,4.4);
+  const now=nowMs();
+  if(isSucking()){
+    const hit=raycast(_so,_sd,70),fx=hit?hit.p.x:_so.x+_sd.x*14,fy=hit?hit.p.y:_so.y+_sd.y*14,fz=hit?hit.p.z:_so.z+_sd.z*14;
+    for(let i=0;i<D.n;i++){const x=D.px[i],y=D.py[i],z=D.pz[i],cx=_sc.x-x,cy=_sc.y-y,cz=_sc.z-z,dc=Math.hypot(cx,cy,cz);
+      if(dc<2.4){if(swAdd(x,y,z,D.col[i])){killDebris(i);i--;}continue;}
+      if(dc>9&&Math.hypot(fx-x,fy-y,fz-z)>9)continue;
+      const f=95*dt/dc;D.vx[i]=(D.vx[i]+cx*f)*0.93;D.vy[i]=(D.vy[i]+cy*f+G*dt)*0.93;D.vz[i]=(D.vz[i]+cz*f)*0.93;D.rest[i]=0;D.life[i]=0;}
+    if(hit&&hit.type==='block'&&now-lastRip>33&&SW.n<swCap()){lastRip=now;let got=0;
+      const bx=Math.floor((fx+_sd.x*0.3)*IBS),by=Math.floor((fy+_sd.y*0.3)*IBS),bz=Math.floor((fz+_sd.z*0.3)*IBS);
+      for(let q=0;q<70&&got<9;q++){const j=grid.get(key(bx+Math.round((Math.random()-0.5)*8),by+Math.round((Math.random()-0.5)*8),bz+Math.round((Math.random()-0.5)*8)));if(j===undefined)continue;
+        const x=bcx(j),y=bcy(j),z=bcz(j),col=BC[j];removeStatic(j);if(!swAdd(x,y,z,col))spawnDebris(x,y,z,0,2,0,col);got++;}
+      if(got){markDirty(null,hit.p);STAT.sucked+=got;}}
+    for(let q=0;q<2;q++)emit(glowP,fx+(Math.random()-0.5)*2,fy+(Math.random()-0.5)*2,fz+(Math.random()-0.5)*2,(_sc.x-fx)*1.6,(_sc.y-fy)*1.6,(_sc.z-fz)*1.6,0.7,0.5,1,0.28,0.55,0,0.3,0);
+    if(now-lastSuckS>260){lastSuckS=now;sfx.suck();}
+  }
+  // rajada: um bloco do enxame por vez
+  if(isShooting()&&SW.n>0&&now-lastShot>55&&shots.length<60){lastShot=now;const i=--SW.n;
+    const hit=raycast(_so,_sd,170),tgt=hit?hit.p:_so.clone().addScaledVector(_sd,170),p=new V3(SW.px[i],SW.py[i],SW.pz[i]);
+    shots.push({p,v:magnet(p,tgt.sub(p).normalize()).multiplyScalar(80),col:SW.col[i],life:0});STAT.shots++;sfx.shot();}
+  for(let q=shots.length-1;q>=0;q--){const sh=shots[q];sh.life+=dts;let hitp=false;const steps=Math.max(1,Math.ceil(80*dts/0.4));
+    for(let w=0;w<steps;w++){sh.p.addScaledVector(sh.v,dts/steps);if(solidAt(sh.p.x,sh.p.y,sh.p.z)){hitp=true;break;}}
+    if(dts>0)emit(glowP,sh.p.x,sh.p.y,sh.p.z,0,0,0,1,0.8,0.4,0.25,0.25,0,1,0);
+    if(hitp){explode(sh.p,1.3,true);shots.splice(q,1);}else if(sh.life>3)shots.splice(q,1);}
+  // meteoro: o enxame inteiro vira um projétil
+  if(met){const st=62*dts;met.t+=st;met.p.addScaledVector(met.dir,st);flash.position.copy(met.p);flashLevel=Math.max(flashLevel,3);
+    for(let q=0;q<5&&dts>0;q++)emit(glowP,met.p.x+(Math.random()-0.5)*1.5,met.p.y+(Math.random()-0.5)*1.5,met.p.z+(Math.random()-0.5)*1.5,(Math.random()-0.5)*2,(Math.random()-0.5)*2,(Math.random()-0.5)*2,1,0.5+Math.random()*0.3,0.15,0.9+Math.random()*0.6,0.5,0,1.5,0.8);
+    if(met.t>=met.dist){const R=clamp(1.6+Math.cbrt(met.n)*0.75,2.6,8);
+      for(let i=0;i<SW.n;i++)spawnDebris(SW.px[i],SW.py[i],SW.pz[i],(Math.random()-0.5)*16,3+Math.random()*10,(Math.random()-0.5)*16,SW.col[i]);
+      SW.n=0;const tg=met.target;met=null;explode(tg,R);}}
+  // blocos do enxame giram num anel em volta da mira
+  const n=SW.n,R=1.0+0.06*Math.sqrt(n),t=now/1000,kk=met?70:34,dm=Math.max(0,1-(met?9:6)*dt),a=swMesh.instanceMatrix.array,ca=swMesh.instanceColor.array;
+  const ox=met?met.p.x:_sc.x,oy=met?met.p.y:_sc.y,oz=met?met.p.z:_sc.z;
+  for(let i=0;i<n;i++){const ph=SW.ph[i],ang=ph+t*1.7,f=(ph*7.31)%1,rr=met?0.3+f*(0.5+0.03*Math.sqrt(n)):R*(0.75+0.5*f),dep=Math.sin(ph*3+t*2)*(met?1.2:0.5),c=Math.cos(ang)*rr,sn=Math.sin(ang)*rr;
+    const tx=ox+_sr.x*c+_su.x*sn+_sd.x*dep,ty=oy+_sr.y*c+_su.y*sn+_sd.y*dep,tz=oz+_sr.z*c+_su.z*sn+_sd.z*dep;
+    SW.vx[i]=(SW.vx[i]+(tx-SW.px[i])*kk*dt)*dm;SW.vy[i]=(SW.vy[i]+(ty-SW.py[i])*kk*dt)*dm;SW.vz[i]=(SW.vz[i]+(tz-SW.pz[i])*kk*dt)*dm;
+    SW.px[i]+=SW.vx[i]*dt;SW.py[i]+=SW.vy[i]*dt;SW.pz[i]+=SW.vz[i]*dt;
+    setBox(a,i*16,SW.px[i],SW.py[i],SW.pz[i],ph+t*2,ph*2+t*1.3,0.5*clamp(Math.hypot(SW.px[i]-_so.x,SW.py[i]-_so.y,SW.pz[i]-_so.z)/3.2,0.12,1));tmpC.setHex(SW.col[i]);ca[i*3]=tmpC.r;ca[i*3+1]=tmpC.g;ca[i*3+2]=tmpC.b;}
+  swMesh.count=n;swMesh.instanceMatrix.needsUpdate=true;swMesh.instanceColor.needsUpdate=true;
+  const sa=shotMesh.instanceMatrix.array,sc2=shotMesh.instanceColor.array,ns=Math.min(64,shots.length);
+  for(let i=0;i<ns;i++){const sh=shots[i];setBox(sa,i*16,sh.p.x,sh.p.y,sh.p.z,sh.life*20,sh.life*14,0.8);tmpC.setHex(sh.col);sc2[i*3]=tmpC.r;sc2[i*3+1]=tmpC.g;sc2[i*3+2]=tmpC.b;}
+  shotMesh.count=ns;shotMesh.instanceMatrix.needsUpdate=true;shotMesh.instanceColor.needsUpdate=true;
+}
 
 /* ======================= MAGIA 4: sopro (microfone) ======================= */
 let wind=0,windKey=false,micAn=null,micBuf=null,micBase=0.02,micT0=0,lastGust=0;const windO=new V3(),windF=new V3();
@@ -798,6 +901,8 @@ function bodyHit(x,y,z){for(const dx of [-PR,PR])for(const dz of [-PR,PR])for(co
 function resetPlayer(){P.pos.set(0,0,42);P.vel.set(0,0,0);P.yaw=0;P.pitch=0.05;}
 const keys={};let joyX=0,joyY=0,jumpReq=false,lookDX=0,lookDY=0,snapReq=0;
 function updPlayer(dt){
+  const hLive=handLive();
+  const handFlying=hLive&&(hand.thumbUp||hand.thumbDown||hand.thumbSide);
   let ix=0,iz=0;
   if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;
   ix+=joyX;iz+=joyY;
@@ -806,10 +911,16 @@ function updPlayer(dt){
   let yaw;
   if(MODE==='vr'){const f=camFwd();yaw=Math.atan2(-f.x,-f.z);}else yaw=P.yaw;
   const spd=gp.run?8:4.6;
-  if(fly){
+  if(fly||handFlying){
     let f;if(MODE==='vr')f=camFwd();else{const cp=Math.cos(P.pitch);f=new V3(-Math.sin(P.yaw)*cp,Math.sin(P.pitch),-Math.cos(P.yaw)*cp);}
+    const fCopy=f.clone();
     const fs=gp.run?34:17,rg=new V3(Math.cos(yaw),0,-Math.sin(yaw));
     const tv=f.multiplyScalar(-iz*fs).addScaledVector(rg,ix*fs);if(keys[' ']||upHeld||gp.jump)tv.y+=fs*0.7;
+    if(hLive){
+      if(hand.thumbUp){tv.y+=hand.palmy*fs*0.7;tv.addScaledVector(rg,hand.palmx*fs*0.8);}
+      if(hand.thumbDown)tv.addScaledVector(fCopy,-fs*0.95); // joia pra baixo = dá ré
+      if(hand.thumbSide)tv.addScaledVector(fCopy,fs*0.95); // joia de lado (qualquer lado) = avança
+    }
     P.vel.lerp(tv,Math.min(1,5*dt));
     for(const ax of ['x','y','z']){const np=P.pos.clone();np[ax]+=P.vel[ax]*dt;if(!bodyHit(np.x,np.y,np.z))P.pos[ax]=np[ax];else P.vel[ax]=0;}
     P.onGround=false;jumpReq=false;
@@ -839,9 +950,9 @@ let padPrev={};
 function pollPad(dt){const r={x:0,y:0,lx:0,ly:0,jump:false,run:false};let gps=[];try{gps=navigator.getGamepads?navigator.getGamepads():[];}catch(e){}
   for(const g of gps){if(!g||!g.connected)continue;const dz=v=>Math.abs(v)<0.18?0:v;
     r.x+=dz(g.axes[0]||0);r.y+=dz(g.axes[1]||0);r.lx+=dz(g.axes[2]||0);r.ly+=dz(g.axes[3]||0);
-    const b=i=>!!(g.buttons[i]&&g.buttons[i].pressed);r.jump=r.jump||b(0);r.run=r.run||b(10)||b(4);
+    const b=i=>!!(g.buttons[i]&&g.buttons[i].pressed);r.jump=r.jump||b(0);r.run=r.run||b(10);suckSrc.p=b(6);shootSrc.p=b(2);
     const edge=i=>{const was=padPrev[g.index+':'+i];const now=b(i);padPrev[g.index+':'+i]=now;return now&&!was;};
-    if(edge(7))fire(0,0);if(edge(3))toggleFly();if(edge(6)){if(held)releaseHeld(14);else grabAt(0,0);}if(edge(5))cut(-0.5,0,0.5,0);
+    if(edge(7))fire(0,0);if(edge(3))toggleFly();if(edge(4))fireOrMeteor(0,0);if(edge(5))cut(-0.5,0,0.5,0);
     if(MODE==='vr'){const sx=g.axes[2]||0;const k='snap'+g.index;if(Math.abs(sx)>0.7&&!padPrev[k]){snapReq+=sx>0?-1:1;padPrev[k]=true;}if(Math.abs(sx)<0.3)padPrev[k]=false;r.lx=0;r.ly=0;}}
   return r;}
 
@@ -862,7 +973,7 @@ function updHead(){
 
 /* ======================= mão pela câmera (MediaPipe) ======================= */
 const video=$('cam');let recognizer=null,camFacing='user',detT=0,lastTs=0,handStatus='desligada';
-const hand={seen:false,lastSeen:0,tipx:0,tipy:0,palmx:0,palmy:0,cx:0,cy:0,fist:false,point:false,open:false,pinch:false,victory:false,gesture:'',hist:[],sh:[],lm:null,fistT:0,sw:null,last:null};
+const hand={seen:false,lastSeen:0,tipx:0,tipy:0,palmx:0,palmy:0,cx:0,cy:0,fist:false,point:false,open:false,pinch:false,victory:false,pinky:false,g3:false,thumbUp:false,thumbDown:false,thumbSide:false,gesture:'',hist:[],sh:[],lm:null,fistT:0,sw:null,last:null,since:0,spd:0,lostAt:null,stillT:0};
 let pinchDraw=null,cutCool=0,fireCool=0,grabCool=0,handTxt='';
 async function startCam(facing){const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:640},height:{ideal:480}}});video.srcObject=s;await video.play();camFacing=facing;}
 async function loadModel(){
@@ -871,7 +982,7 @@ async function loadModel(){
   const make=dl=>mp.GestureRecognizer.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task',delegate:dl},
     runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:0.5,minHandPresenceConfidence:0.5,minTrackingConfidence:0.5});
   if(isIOS)return await make('CPU');try{return await make('GPU');}catch(e){return await make('CPU');}}
-function detect(now){if(!recognizer||video.readyState<2)return;if(now-detT<1000/(isIOS?15:24))return;detT=now;const ts=Math.max(now,lastTs+1);lastTs=ts;
+function detect(now){if(!recognizer||video.readyState<2)return;if(now-detT<1000/(isIOS?18:30))return;detT=now;const ts=Math.max(now,lastTs+1);lastTs=ts;
   let res=null;try{res=recognizer.recognizeForVideo(video,ts);}catch(e){}onHand(res,now);}
 const d3=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,(a.z||0)-(b.z||0));
 function onHand(res,now){
@@ -884,48 +995,64 @@ function onHand(res,now){
   let pxu=0,pyv=0;for(const k of [0,5,9,13,17]){pxu+=ux(L[k]);pyv+=L[k].y;}pxu/=5;pyv/=5;
   hand.tipx=mapX(ux(L[8]));hand.tipy=mapY(L[8].y);hand.palmx=mapX(pxu);hand.palmy=mapY(pyv);
   const ext=(t,m)=>d3(W[t],W[0])/Math.max(1e-4,d3(W[m],W[0]));
-  const iE=ext(8,5),mE=ext(12,9),rE=ext(16,13),pE=ext(20,17),pinchR=d3(W[4],W[8])/Math.max(1e-4,d3(W[0],W[9]));
+  const iE=ext(8,5),mE=ext(12,9),rE=ext(16,13),pE=ext(20,17),thumbE=ext(4,2),pinchR=d3(W[4],W[8])/Math.max(1e-4,d3(W[0],W[9]));
   const fistG=hand.gesture==='Closed_Fist'&&gs>0.5;
   const wasFist=hand.fist,wasPinch=hand.pinch;
-  hand.fist=fistG||(iE<1.35&&mE<1.35&&rE<1.35&&pE<1.4);
+  // punho de verdade = 4 dedos fechados E polegar recolhido (senão é "joia": dedos fechados + polegar esticado)
+  hand.fist=(fistG&&thumbE<1.2)||(iE<1.35&&mE<1.35&&rE<1.35&&pE<1.4&&thumbE<1.15);
   const pinNow=!hand.fist&&iE>1.1&&(hand.pinch?pinchR<0.62:pinchR<0.42);hand.pinch=pinNow;
   hand.point=!hand.fist&&!hand.pinch&&((iE>1.55&&mE<1.4&&rE<1.4)||(hand.gesture==='Pointing_Up'&&gs>0.5));
   hand.open=!hand.fist&&!hand.pinch&&((hand.gesture==='Open_Palm'&&gs>0.45)||(iE>1.55&&mE>1.55&&rE>1.5));
   const vic=hand.gesture==='Victory'&&gs>0.6,vicStart=vic&&!hand.victory;hand.victory=vic;
+  // dedinho (pinky) = rajada · joia (polegar) = voar/avançar · "3 alemão" (polegar+indicador+médio) = troca magia
+  hand.pinky=!hand.fist&&!hand.pinch&&pE>1.5&&iE<1.4&&mE<1.4&&rE<1.35;
+  const g3Now=!hand.fist&&!hand.pinch&&thumbE>1.15&&iE>1.4&&mE>1.4&&rE<1.35&&pE<1.4,g3Start=g3Now&&!hand.g3;hand.g3=g3Now;
+  const thumbPose=!hand.fist&&!hand.pinch&&thumbE>1.15&&iE<1.4&&mE<1.4&&rE<1.35&&pE<1.4;
+  let tUp=false,tDown=false,tSide=false;
+  if(thumbPose){const dxT=ux(L[4])-ux(L[0]),dyT=L[4].y-L[0].y,ang=Math.atan2(-dyT,dxT);
+    if(ang>0.9&&ang<2.25)tUp=true;else if(ang<-0.9&&ang>-2.25)tDown=true;else tSide=true;}
+  hand.thumbUp=tUp;hand.thumbDown=tDown;hand.thumbSide=tSide;
+  if(g3Start){magicIdx=(magicIdx+1)%3;toast('✨ Magia: '+MAGICN[magicIdx],1.2);}
   const vw=video.videoWidth||640,vh=video.videoHeight||480;const scale=Math.hypot((L[0].x-L[9].x)*vw/vh,L[0].y-L[9].y);
   hand.lm=L;
-  // cursor suavizado
-  const tx=(hand.point||hand.pinch)?hand.tipx:hand.palmx,ty=(hand.point||hand.pinch)?hand.tipy:hand.palmy;
-  if(!wasSeen){hand.cx=tx;hand.cy=ty;}else{hand.cx+=(tx-hand.cx)*0.6;hand.cy+=(ty-hand.cy)*0.6;}
-  // 1) corte por passada rápida do dedo: começa quando o dedo acelera e corta quando ele freia (vale a passada inteira)
-  const canSwipe=!held&&!hand.pinch&&!hand.fist&&(hand.point||hand.sw);
-  if(canSwipe){const prev=hand.last;hand.last={t:now,x:hand.tipx,y:hand.tipy};
-    if(prev&&now-prev.t<260){const dt=Math.max(0.016,(now-prev.t)/1000),v=Math.hypot(hand.tipx-prev.x,hand.tipy-prev.y)/dt;
-      if(!hand.sw){if(hand.point&&v>1.7&&now>cutCool)hand.sw={ax:prev.x,ay:prev.y,bx:hand.tipx,by:hand.tipy,t:now};}
-      else if(v>0.8){hand.sw.bx=hand.tipx;hand.sw.by=hand.tipy;hand.sw.t=now;}
-      else endSwipe(now);}}
-  else{if(hand.sw)endSwipe(now);hand.last=null;}
-  // 2) pinça: desenhar e soltar
-  if(hand.pinch&&!wasPinch&&!held)pinchDraw={ax:hand.tipx,ay:hand.tipy,bx:hand.tipx,by:hand.tipy};
+  // cursor suavizado: centro da palma (ponta do dedo só na pinça)
+  const tx=hand.pinch?hand.tipx:hand.palmx,ty=hand.pinch?hand.tipy:hand.palmy;
+  if(!wasSeen){hand.cx=tx;hand.cy=ty;hand.since=now;hand.stillT=now;
+    // a mão sumiu no meio de uma passada rápida e reapareceu do outro lado: vale como corte
+    const la=hand.lostAt;if(la&&now-la.t<900&&!hand.fist&&now>cutCool&&Math.hypot(hand.palmx-la.x,hand.palmy-la.y)>0.9){cut(la.x,la.y,hand.palmx,hand.palmy);cutCool=now+400;}
+    hand.lostAt=null;}
+  else{hand.cx+=(tx-hand.cx)*0.6;hand.cy+=(ty-hand.cy)*0.6;if(hand.lostAt&&now-hand.lostAt.t>900)hand.lostAt=null;}
+  // 1) CORTE: passada rápida da mão em qualquer pose (menos punho e pinça). Começa quando acelera, corta quando freia.
+  const canSwipe=!hand.fist&&!hand.pinch&&now-hand.since>200;
+  if(canSwipe){const prev=hand.last;hand.last={t:now,x:hand.palmx,y:hand.palmy};
+    if(prev&&now-prev.t<450){const dt=Math.max(0.016,(now-prev.t)/1000),v=Math.hypot(hand.palmx-prev.x,hand.palmy-prev.y)/dt;hand.spd=v;
+      if(!hand.sw){if(v>2.0&&now>cutCool)hand.sw={ax:prev.x,ay:prev.y,bx:hand.palmx,by:hand.palmy,t:now,mv:v};}
+      else if(v>0.9){hand.sw.bx=hand.palmx;hand.sw.by=hand.palmy;hand.sw.t=now;if(v>hand.sw.mv)hand.sw.mv=v;}
+      else endSwipe(now);}
+    else hand.spd=0;}
+  else{if(hand.sw)endSwipe(now);hand.last=null;hand.spd=0;}
+  if(hand.spd>0.7||hand.sw)hand.stillT=now;
+  // 2) pinça: desenhar e soltar (corte com precisão)
+  if(hand.pinch&&!wasPinch)pinchDraw={ax:hand.tipx,ay:hand.tipy,bx:hand.tipx,by:hand.tipy};
   if(hand.pinch&&pinchDraw){pinchDraw.bx=hand.tipx;pinchDraw.by=hand.tipy;}
   if(!hand.pinch&&wasPinch&&pinchDraw){if(Math.hypot(pinchDraw.bx-pinchDraw.ax,pinchDraw.by-pinchDraw.ay)>0.2&&now>cutCool){cut(pinchDraw.ax,pinchDraw.ay,pinchDraw.bx,pinchDraw.by);cutCool=now+300;}pinchDraw=null;}
-  // 3) punho: agarrar / abrir: arremessar
-  if(hand.fist&&!wasFist){hand.fistT=now;if(!held&&now>grabCool){grabAt(hand.palmx,hand.palmy);grabCool=now+500;}}
-  if(held){held.nx=hand.palmx;held.ny=hand.palmy;if(!hand.fist&&now-hand.fistT>150){releaseHeld(7);fireCool=now+900;grabCool=now+700;}}
-  // 4) empurrar a mão aberta ou ✌️: bola de fogo
+  // 3) punho = neutro (parado) · dedinho = rajada
+  if(hand.fist&&!wasFist)hand.fistT=now;
+  handShoot=hand.pinky&&!hand.sw;
+  // 4) empurrar a mão aberta = meteoro (ou bola de fogo sem enxame) · ✌️ = bola de fogo
   hand.sh.push({t:now,s:scale});while(hand.sh.length&&now-hand.sh[0].t>380)hand.sh.shift();
-  if(!held&&now>fireCool){
-    let fired=false;
+  if(now>fireCool&&!hand.sw&&hand.spd<1.2){
+    let pushed=false;
     if(hand.open&&hand.sh.length>=3){let mn=1e9,mx=0;for(const e of hand.sh){if(e.s<mn)mn=e.s;if(e.s>mx)mx=e.s;}
-      const ratio=MODE==='vr'?mx/Math.max(1e-4,scale):scale/Math.max(1e-4,mn);if(ratio>1.28)fired=true;}
-    if(vicStart)fired=true;
-    if(fired){fire(hand.palmx,hand.palmy);fireCool=now+700;hand.sh.length=0;}}
-  handTxt=held?'✊ segurando (abra para arremessar)':hand.sw?'⚔️ cortando!':hand.pinch?'🤏 desenhando o corte':hand.point?'☝️ lâmina (passe rápido)':hand.fist?'✊ punho':hand.open?'✋ mão aberta (empurre!)':hand.victory?'✌️':'🖐️ mão vista';
+      const ratio=MODE==='vr'?mx/Math.max(1e-4,scale):scale/Math.max(1e-4,mn);if(ratio>1.28)pushed=true;}
+    if(pushed){fireOrMeteor(hand.cx,hand.cy);fireCool=now+800;hand.sh.length=0;}
+    else if(vicStart){fire(hand.cx,hand.cy);fireCool=now+600;hand.sh.length=0;}}
+  handTxt=hand.sw?'⚔️ cortando!':hand.fist?'✊ neutro (parado)':hand.pinch?'🤏 desenhando o corte':hand.thumbSide?'👍 avançando!':hand.thumbUp?'👍 joia: cima/baixo/lado':hand.thumbDown?'👎 dando ré':hand.g3?'🤟 trocando magia…':handShoot?'🤙 rajada!':hand.pinky?'🤙 dedinho = rajada':hand.open?(SW.n>=5?'✋ empurre = meteoro · passada rápida = corte':'✋ passada rápida = corte · empurre = fogo'):hand.victory?'✌️ fogo':hand.point?'☝️ passada rápida = corte':'🖐️ mão vista';
   drawPreview(L);
 }
-function endSwipe(now){const w=hand.sw;hand.sw=null;if(w&&Math.hypot(w.bx-w.ax,w.by-w.ay)>0.3){cut(w.ax,w.ay,w.bx,w.by);cutCool=now+350;}}
-function handLost(now){if(hand.sw)endSwipe(now);hand.last=null;hand.seen=false;hand.hist.length=0;hand.sh.length=0;pinchDraw=null;hand.pinch=hand.point=hand.open=false;
-  if(held&&hand.fist){releaseHeld(4);}hand.fist=false;handTxt='👀 procurando a mão…';}
+function endSwipe(now){const w=hand.sw;hand.sw=null;if(w&&w.mv>2.6&&Math.hypot(w.bx-w.ax,w.by-w.ay)>0.45){cut(w.ax,w.ay,w.bx,w.by);cutCool=now+400;return true;}if(w)hand.lostAt={t:w.t,x:w.ax,y:w.ay};return false;}
+function handLost(now){if(hand.sw)endSwipe(now);else if(hand.last&&hand.spd>1.2&&!hand.lostAt)hand.lostAt={t:hand.last.t,x:hand.last.x,y:hand.last.y};
+  hand.last=null;hand.seen=false;hand.spd=0;hand.hist.length=0;hand.sh.length=0;pinchDraw=null;hand.pinch=hand.point=hand.open=hand.fist=false;handShoot=false;handTxt='👀 procurando a mão…';}
 const HC=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 let prevOn=true;
 function drawPreview(L){const cv=$('prev');if(MODE!=='tela'||!prevOn||!recognizer){cv.style.display='none';return;}cv.style.display='block';
@@ -948,11 +1075,11 @@ let mDraw=null,touchCut=false,tLook=null,tDraw=null;
 const locked=()=>document.pointerLockElement===canvas;
 canvas.addEventListener('mousedown',e=>{if(MODE!=='tela'||isTouch)return;initAudio();
   if(!locked()){try{canvas.requestPointerLock();}catch(err){}return;}
-  if(e.button===0)mDraw={x:0,y:0};else if(e.button===2){if(held)releaseHeld(16);else grabAt(0,0);}});
+  if(e.button===0)mDraw={x:0,y:0};else if(e.button===2)suckSrc.m=true;});
 addEventListener('mousemove',e=>{if(MODE!=='tela'||!locked())return;
   if(mDraw){mDraw.x=clamp(mDraw.x+e.movementX/(innerWidth/2),-1,1);mDraw.y=clamp(mDraw.y-e.movementY/(innerHeight/2),-1,1);}
   else{lookDX+=e.movementX*0.0022;lookDY+=e.movementY*0.0022;}});
-addEventListener('mouseup',e=>{if(MODE!=='tela'||isTouch)return;
+addEventListener('mouseup',e=>{if(e.button===2)suckSrc.m=false;if(MODE!=='tela'||isTouch)return;
   if(e.button===0&&mDraw){if(Math.hypot(mDraw.x,mDraw.y)>0.08)cut(0,0,mDraw.x,mDraw.y);else fire(0,0);mDraw=null;}});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 const ndc=(cx,cy)=>[cx/innerWidth*2-1,-(cy/innerHeight*2-1)];
@@ -976,7 +1103,10 @@ addEventListener('pointerup',endTouch);addEventListener('pointercancel',endTouch
 const btn=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();initAudio();fn();});
 btn('bFire',()=>fire(0,0));
 btn('bCut',()=>{touchCut=!touchCut;$('bCut').classList.toggle('on',touchCut);toast(touchCut?'✂️ Modo corte: arraste na tela':'Modo corte desligado',1.3);});
-btn('bGrab',()=>{if(held)releaseHeld(16);else grabAt(0,0);$('bGrab').classList.toggle('on',!!held);});
+btn('bGrab',()=>{suckSrc.b=true;$('bGrab').classList.add('on');});
+for(const ev of ['pointerup','pointercancel','pointerleave'])$('bGrab').addEventListener(ev,()=>{suckSrc.b=false;$('bGrab').classList.remove('on');});
+btn('bMet',()=>{if(!launchMeteor(0,0))toast('Junte blocos primeiro: segure ✊ mirando numa parede',1.8);});
+$('tut').addEventListener('pointerdown',e=>{e.stopPropagation();tutNext(true);});
 btn('bJump',()=>{jumpReq=true;upHeld=true;});
 for(const ev of ['pointerup','pointercancel','pointerleave'])$('bJump').addEventListener(ev,()=>{upHeld=false;});
 btn('bFly',()=>toggleFly());
@@ -988,9 +1118,9 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='
   if(k==='shift'&&!e.repeat)toggleFly();
   if(k===' ')e.preventDefault();
   if(k==='1'||k==='2'||k==='3')setStyle(+k);
-  if(k==='r')buildWorld();if(k==='f')fire(0,0);if(k==='g'){if(held)releaseHeld(16);else grabAt(0,0);}
+  if(k==='r')buildWorld();if(k==='f'&&!e.repeat)fireOrMeteor(0,0);if(k==='g')suckSrc.k=true;if(k==='x')shootSrc.k=true;if(k==='t'&&!e.repeat)tutNext(true);
   if(k==='v')windKey=true;if(k==='c')prevOn=!prevOn;if(k==='q')snapReq+=1;if(k==='e')snapReq-=1;if(k==='m')backToMenu();});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if(k==='shift')keys.shift=false;if(k==='v')windKey=false;});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if(k==='shift')keys.shift=false;if(k==='v')windKey=false;if(k==='g')suckSrc.k=false;if(k==='x')shootSrc.k=false;});
 function setStyle(s){S.style=s;applyStyle();saveS();toast(['','Visual 1 · Cor lisa','Visual 2 · Pixel','Visual 3 · Contorno'][s],1.2);}
 
 /* ======================= início / menu ======================= */
@@ -1007,11 +1137,12 @@ async function start(mode,opts){
   MODE=mode;$('menu').style.display='none';$('hud').style.display=mode==='vr'?'none':'block';$('hint').style.display=mode==='vr'?'none':'block';
   const touchUI=mode==='tela'&&isTouch;
   $('hint').classList.toggle('top',touchUI);document.body.classList.toggle('touch',touchUI);
-  $('joy').style.display=touchUI?'block':'none';for(const id of ['bFire','bCut','bGrab','bJump','bFly'])$(id).style.display=touchUI?'flex':'none';
+  $('joy').style.display=touchUI?'block':'none';for(const id of ['bFire','bCut','bGrab','bJump','bFly','bMet'])$(id).style.display=touchUI?'flex':'none';
   for(const id of ['bStyle','bReset','bMenu'])$(id).style.display=mode==='tela'?'flex':'none';
   $('cross').style.display=mode==='tela'&&!isTouch?'block':'none';reticle.visible=mode==='vr'||(mode==='tela'&&isTouch);
   $('divider').style.display=mode==='vr'?'block':'none';
   resetPlayer();aligned=false;
+  if($('optTut').checked)tutStart();else tutHide();
   if(mode==='tela'&&!isTouch&&!opts.noLock){try{canvas.requestPointerLock();}catch(e){}}
   if(mode==='vr'){try{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;const p=f&&f.call(el);if(p&&p.then)p.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}
     gyroP.then(r=>{if(r!=='granted')toast('Sem giroscópio: arraste o dedo para olhar',3);});}
@@ -1029,15 +1160,40 @@ async function start(mode,opts){
   }
 }
 function backToMenu(){MODE='menu';if(held){held.c.mode='free';held=null;}if(locked())document.exitPointerLock();$('menu').style.display='flex';
-  for(const id of ['hud','hint','cross','divider','joy','prev'])$(id).style.display='none';for(const id of ['bFire','bCut','bGrab','bJump','bFly','bStyle','bReset','bMenu'])$(id).style.display='none';reticle.visible=false;}
+  for(const id of ['hud','hint','cross','divider','joy','prev'])$(id).style.display='none';for(const id of ['bFire','bCut','bGrab','bJump','bFly','bMet','bStyle','bReset','bMenu'])$(id).style.display='none';tutHide();suckSrc.m=suckSrc.k=suckSrc.b=false;shootSrc.k=false;reticle.visible=false;}
 $('playTela').addEventListener('click',()=>start('tela'));
 $('playVR').addEventListener('click',()=>start('vr'));
 setInterval(()=>{$('rotate').style.display=(MODE==='vr'&&innerHeight>innerWidth)?'flex':'none';},500);
 
+/* ======================= tutorial guiado ======================= */
+const TUT={on:false,i:0,b:null};
+const touchUIon=()=>isTouch&&MODE==='tela',camOn=()=>S.useCam&&!!recognizer;
+const alt=(h,pc,tc)=>{const o=touchUIon()?tc:pc;return camOn()?h+'\nSem a mão: '+o:o.charAt(0).toUpperCase()+o.slice(1);};
+const TSTEPS=[
+  {n:'ANDAR',t:()=>touchUIon()?'Use o analógico da esquerda para andar um pouco.\nArraste o lado direito da tela para olhar.':'Use W A S D para andar um pouco. O mouse olha em volta\n(clique na tela se o mouse não estiver virando a visão).',ok:b=>P.pos.distanceTo(b.pos)>3},
+  {n:'MOSTRAR A MÃO',skip:()=>!S.useCam||(!recognizer&&!/ligando|carregando/.test(handStatus)),t:()=>recognizer?'Mostre a mão aberta para a câmera, a uns 50 cm,\naté aparecer o ponto de luz na tela.':'Esperando a câmera… ('+handStatus+')',ok:b=>hand.seen&&nowMs()-hand.since>700},
+  {n:'CORTE',t:()=>'Olhe para os três pilares de pedra à sua frente.\n'+alt('Passe a mão BEM rápido de um lado para o outro, como um tapa no ar.','segure o botão esquerdo, arraste para o lado e solte.','toque em ✂️ e arraste o dedo pela tela.'),ok:b=>STAT.cutHits>b.cutHits},
+  {n:'BOLA DE FOGO',t:()=>alt('Faça ✌️ com os dedos, mirando com a mão.','dê um clique rápido.','dê um toque rápido na tela.'),ok:b=>STAT.fires>b.fires},
+  {n:'SUGAR',t:()=>'Arranque blocos e junte um enxame ('+SW.n+'/25).\n'+(touchUIon()?'Segure o botão ✊ na tela mirando numa parede.':'Segure o botão direito do mouse mirando numa parede (não dá pra sugar só com a mão).'),ok:b=>SW.n>=25},
+  {n:'RAJADA',skip:()=>touchUIon()&&!camOn(),t:()=>'Metralhe os blocos do enxame.\n'+alt('Estenda só o dedinho 🤙 (mindinho) mirando no enxame.','segure a tecla X.',''),ok:b=>STAT.shots>=b.shots+8},
+  {n:'METEORO',t:()=>(SW.n<5?'Junte mais blocos primeiro (sugar). Depois:\n':'Lance o enxame inteiro de uma vez.\n')+alt('Empurre a mão aberta ✋ em direção à tela.','aperte a tecla F.','toque em ☄️.'),ok:b=>STAT.meteors>b.meteors},
+  {n:'VOAR',t:()=>touchUIon()?'Toque em ✈️ para voar. Segure ⤒ para subir.':'Aperte Shift para voar. W vai para onde você olha, Espaço sobe.\nShift de novo volta a andar.',ok:b=>fly},
+  {n:'PRONTO!',t:()=>'Agora é com você: corte as pernas do gigante, derrube o castelo\ne acerte o cristal rosa embaixo da ilha flutuante.',ok:b=>nowMs()-b.t>9000}];
+function tutEnter(){while(TUT.i<TSTEPS.length&&TSTEPS[TUT.i].skip&&TSTEPS[TUT.i].skip())TUT.i++;
+  if(TUT.i>=TSTEPS.length){TUT.on=false;S.tutDone=true;saveS();$('optTut').checked=false;tutHide();return;}
+  TUT.b={pos:P.pos.clone(),cutHits:STAT.cutHits,fires:STAT.fires,shots:STAT.shots,meteors:STAT.meteors,t:nowMs()};tutDraw();}
+function tutStart(){TUT.on=true;TUT.i=0;tutEnter();}
+function tutHide(){TUT.on=false;$('tut').style.display='none';$('tut2').style.display='none';}
+function tutNext(skipped){if(!TUT.on)return;if(!skipped){sfx.ok();toast('✅ '+TSTEPS[TUT.i].n,1.1);}TUT.i++;tutEnter();}
+function tutDraw(){if(!TUT.on)return;const st=TSTEPS[TUT.i],vr=MODE==='vr';
+  for(const id of ['tut','tut2']){const e=$(id);e.style.display=(id==='tut'||vr)?'block':'none';e.children[0].textContent='TUTORIAL '+(TUT.i+1)+'/'+TSTEPS.length+' · '+st.n;e.children[1].textContent=st.t();}
+  $('tut').classList.toggle('vr',vr);}
+function updTut(){if(!TUT.on||MODE==='menu')return;const st=TSTEPS[TUT.i];if(st.skip&&st.skip()){TUT.i++;tutEnter();return;}if(st.ok(TUT.b))tutNext(false);}
+
 const HINTS={
-  pc:['Clique na tela para usar o mouse · WASD anda · Espaço pula','Shift = voar (Shift de novo = andar)','Acerte o cristal rosa embaixo da ilha flutuante','Clique = bola de fogo · segure e arraste = corte','Botão direito = agarrar um pedaço · de novo = arremessar','Mão na câmera: ☝️ passe o dedo rápido = corte','🤏 Pinça: desenhe a linha e solte para cortar','✋ Empurre a mão aberta (ou ✌️) = bola de fogo','✊ Feche a mão mirando = agarrar · abra = arremessar','Corte a base da torre e veja ela tombar','Teclas 1 2 3 trocam o visual · R reconstrói · V sopra'],
-  touch:['Analógico à esquerda anda · arraste à direita para olhar','✈️ liga o voo · segure ⤒ para subir','Acerte o cristal rosa embaixo da ilha flutuante','Toque rápido = bola de fogo onde tocou','✂️ liga o modo corte: arraste para cortar','✊ agarra o que está no centro · toque de novo para arremessar','Mão na câmera: ☝️ passe o dedo rápido = corte','✋ Empurre a mão aberta (ou ✌️) = bola de fogo','Corte a base da torre e veja ela tombar','🎨 troca o visual · ↻ reconstrói o mundo'],
-  vr:['Cabeça olha · controle ou teclado anda','Shift ou botão Y = voar','☝️ dedo rápido = corte · 🤏 pinça = desenhar o corte','✋ Empurre a mão = bola de fogo · ✊ agarrar','Toque na tela = bola de fogo no centro']};
+  pc:['Clique na tela para usar o mouse · WASD anda · Espaço pula','Segure e arraste o botão esquerdo = corte · clique = magia selecionada','Botão direito (segurar) = sugar blocos para o enxame','X (segurar) = rajada · F = meteoro com o enxame inteiro','Shift = voar (Shift de novo = andar)','Mão: passada BEM rápida de lado = corte','Mão: ✊ neutro · 🤙 dedinho = rajada · ✋ empurrar = meteoro','Mão: ✌️ magia · 🤟 3 alemão troca fogo/gelo/raio · 👍 joia = voar','Acerte o cristal rosa embaixo da ilha flutuante','Teclas 1 2 3 trocam o visual · R reconstrói · T pula o tutorial'],
+  touch:['Analógico à esquerda anda · arraste à direita para olhar','✂️ liga o modo corte: arraste para cortar','Segure ✊ = sugar blocos · ☄️ = lançar tudo','Toque rápido = magia selecionada onde tocou','✈️ liga o voo · segure ⤒ para subir','Mão: passada BEM rápida de lado = corte','Acerte o cristal rosa embaixo da ilha flutuante','🎨 troca o visual · ↻ reconstrói o mundo'],
+  vr:['Cabeça olha · controle ou teclado anda','Shift ou botão Y = voar','Passada rápida da mão = corte','✊ neutro · 🤙 dedinho = rajada · ✋ empurrar = meteoro','✌️ magia · 🤟 3 alemão troca fogo/gelo/raio · 👍 joia = voar']};
 let hintI=0,hintT=0;
 
 /* ======================= render e laço ======================= */
@@ -1048,20 +1204,20 @@ function render(){const w=innerWidth,h=innerHeight;renderer.info.reset();
   if(MODE==='vr'){camera.aspect=(w/2)/h;camera.updateProjectionMatrix();stereo.update(camera);
     renderer.setScissorTest(true);renderer.setScissor(0,0,w/2,h);renderer.setViewport(0,0,w/2,h);renderer.render(scene,stereo.cameraL);
     renderer.setScissor(w/2,0,w/2,h);renderer.setViewport(w/2,0,w/2,h);renderer.render(scene,stereo.cameraR);renderer.setScissorTest(false);}
-  else{camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setViewport(0,0,w,h);renderer.render(scene,camera);}}
+  else{camera.fov=72+fovKick;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setViewport(0,0,w,h);renderer.render(scene,camera);}}
 let fps=0,fN=0,fT=nowMs(),hudT=0,menuT=0,anchT=0;
 function tick(dt){
   const now=nowMs();
   if(MODE==='menu'){menuT+=dt;const a=menuT*0.05+0.4,cx=0,cz=-20;rig.position.set(cx+Math.sin(a)*100,30,cz+Math.cos(a)*100);rig.rotation.set(0,Math.atan2(rig.position.x-cx,rig.position.z-cz),0);camera.rotation.set(-0.16,0,0);camera.quaternion.setFromEuler(camera.rotation);}
   else{updPlayer(dt);updHead();detect(now);if(hand.sw&&now-hand.sw.t>220)endSwipe(now);}
   scene.updateMatrixWorld();
-  const dts=slowT>0?dt*0.3:dt;slowT=Math.max(0,slowT-dt);
+  const dts=freezeT>0?0:(slowT>0?dt*0.3:dt);slowT=Math.max(0,slowT-dt);freezeT=Math.max(0,freezeT-dt);fovKick*=Math.exp(-7*dt);
   updHeld(dt);
   for(const c of chunks)updChunk(c,dts);
   for(let i=chunks.length-1;i>=0;i--)if(chunks[i].dead){removeChunkMesh(chunks[i]);chunks.splice(i,1);}
   if(dirtyConn&&now-lastSettle>150)settle();
   else if(!dirtyConn&&BN-aliveN>6000&&!held)compactStatic();
-  updWind(dts);updDebris(dts);updFB(dts);updPS(glowP,dts);updPS(dustP,dts);flushStatic();
+  updSwarm(dt,dts);updWind(dts);updDebris(dts);updFB(dts);updPS(glowP,dts);updPS(dustP,dts);flushStatic();
   if(now-anchT>110){anchT=now;for(const a of ANCH)if(grid.has(cellKeyW(a[0],a[1],a[2])))for(let k=0;k<2;k++)emit(glowP,a[0]+(Math.random()-0.5)*3,a[1]+(Math.random()-0.5)*5,a[2]+(Math.random()-0.5)*3,0,0.7,0,1,0.35,1,0.4,1.3,-0.2,0.5,0);}
   // traços
   if(pinchDraw&&MODE!=='menu')setRibbon(drawRib,pinchDraw.ax,pinchDraw.ay,pinchDraw.bx,pinchDraw.by,2,0.012);
@@ -1078,11 +1234,12 @@ function tick(dt){
   fN++;if(now-fT>1000){fps=Math.round(fN*1000/(now-fT));fN=0;fT=now;}
   if(MODE!=='menu'&&now-hudT>250){hudT=now;
     let t=`Magia de Blocos v${VERSION} · ${fps} fps\nBlocos: ${aliveN} · destroços: ${D.n} · pedaços: ${chunks.length}`;
-    if(fly)t+='\n✈️ voando (Shift = andar)';
+    t+=`\nEnxame: ${SW.n}/${swCap()}`;if(fly)t+='\n✈️ voando (Shift = andar)';
+    updTut();tutDraw();
     t+=`\nMão: ${S.useCam?(recognizer?(hand.seen?handTxt:'👀 procurando a mão…'):handStatus):'câmera desligada'}`;
     if(micAn||windKey)t+=`\nSopro: ${'▮'.repeat(Math.round(wind*10))}${'▯'.repeat(10-Math.round(wind*10))}`;
     $('hud').textContent=t;
-    hintT+=0.25;if(hintT>6){hintT=0;hintI++;}const H=MODE==='vr'?HINTS.vr:isTouch?HINTS.touch:HINTS.pc;$('hint').textContent=H[hintI%H.length];}
+    hintT+=0.25;if(hintT>6){hintT=0;hintI++;}const H=MODE==='vr'?HINTS.vr:isTouch?HINTS.touch:HINTS.pc;$('hint').textContent=H[hintI%H.length];$('hint').style.visibility=TUT.on?'hidden':'visible';}
 }
 const clock=new THREE.Clock();
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),0.05);tick(dt);render();}
@@ -1092,9 +1249,10 @@ applyStyle();applyRes();buildWorld();frame();
 $('status').textContent=inFrame?'⚠️ Aberto dentro de outro app: a câmera pode ficar bloqueada. Abra o link direto no Safari ou no Chrome.':'';
 
 // ganchos para teste automático
-window.MB={start,cut,fire,explode,grabAt,releaseHeld,buildWorld,settle,tick,render,P,camera,rig,
+window.MB={launchMeteor,SW,suckSrc,shootSrc,TUT,tutNext,hand,get magicIdx(){return magicIdx;},set magicIdx(v){magicIdx=v;},MAGICN,start,cut,fire,explode,grabAt,releaseHeld,buildWorld,settle,tick,render,P,camera,rig,
   stats:()=>({alive:aliveN,BN,chunks:chunks.length,modes:chunks.map(c=>c.mode),debris:D.n,held:!!held,fps,...STAT}),
   look:(yaw,pitch)=>{P.yaw=yaw;P.pitch=pitch;},hand:(res,t)=>onHand(res,t||nowMs()),setWind:v=>{windKey=v;},
+  get handDbg(){return {fist:hand.fist,pinky:hand.pinky,g3:hand.g3,thumbUp:hand.thumbUp,thumbDown:hand.thumbDown,thumbSide:hand.thumbSide,palmx:hand.palmx,palmy:hand.palmy,seen:hand.seen,point:hand.point,open:hand.open,spd:hand.spd,sw:hand.sw,since:hand.since,lastSeen:hand.lastSeen};},
   get mode(){return MODE;}};
 })();
 </script>
