@@ -65,7 +65,7 @@ body.touch .tut{top:calc(172px + env(safe-area-inset-top));max-width:88vw;font-s
 <video id="cam" playsinline muted autoplay></video>
 
 <div id="menu"><div class="card">
-  <h1>Magia de Blocos<span class="ver">versão 6</span></h1>
+  <h1>Magia de Blocos<span class="ver">versão 7</span></h1>
   <div class="sub">Corte, exploda e arremesse um mundo de blocos com as mãos.</div>
   <button class="big" id="playTela">▶️ Jogar na tela<small>celular ou computador · câmera da frente</small></button>
   <button class="big alt" id="playVR">🥽 Jogar no óculos<small>tela dividida · câmera de trás · cabeça olha</small></button>
@@ -78,6 +78,7 @@ body.touch .tut{top:calc(172px + env(safe-area-inset-top));max-width:88vw;font-s
   <div class="row">
     <label>Visual <select id="optStyle"><option value="1">1 · Cor lisa</option><option value="2">2 · Pixel</option><option value="3">3 · Contorno</option></select></label>
     <label>Qualidade <select id="optQ"><option value="baixa">Baixa</option><option value="media">Média</option><option value="alta">Alta</option></select></label>
+    <label>Velocidade <select id="optSpd"><option value="1">1x</option><option value="1.5">1,5x</option><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option></select></label>
   </div>
   <div id="status"></div>
   <details><summary>Como jogar</summary>
@@ -89,6 +90,7 @@ body.touch .tut{top:calc(172px + env(safe-area-inset-top));max-width:88vw;font-s
       <li>✌️ = fogo/gelo/raio (o que estiver selecionado) · 🤟 <b>3 alemão (polegar+indicador+médio) = troca a magia</b> entre 🔥 fogo, ❄️ gelo e ⚡ raio</li>
       <li>👍 <b>Joia = controle rápido de voo</b>: joia pra cima com a mão no centro da tela fica parado no ar; subir/descer a mão sobe/desce; mão para a esquerda/direita anda de lado; joia pra baixo = ré; joia deitado (qualquer lado) = frente. Ao usar a joia você passa a voar e fica parado no ar até apertar Shift.</li>
       <li>👹 <b>Monstro</b>: troca de cor a cada 10 s e só sente um ataque por cor — vermelho: ❄️ gelo · branco: ⚡ raio · azul: 🔥 fogo · roxo: ☝️ corte. 20 acertos e ele cai. Quando ele dá a volta rápida, fique no meio; quando solta bolas de fogo, voe alto. Tecla B chama/tira o monstro. A música pesada muda de estilo a cada cor; tecla N liga/desliga a música.</li>
+      <li>🏃 <b>Velocidade</b>: escolha no menu (1x a 4x). No computador, [ e ] mudam durante o jogo.</li>
       <li>🌬️ soprar no microfone = vento</li>
       <li><b>Computador</b>: clique na tela · WASD anda · <b>Shift liga/desliga o voo</b> · Espaço pula (voando: sobe) · clique = magia selecionada · segurar e arrastar = corte · <b>botão direito (segurar) = sugar</b> · <b>X (segurar) = rajada</b> · <b>F = meteoro</b> · 1 2 3 = visual · R = reconstruir · T = pular passo do tutorial</li>
       <li><b>Celular</b>: analógico anda · arrastar olha · toque rápido = magia selecionada · ✂️ modo corte · segurar ✊ = sugar · ☄️ = meteoro · ✈️ voa (segure ⤒ para subir)</li>
@@ -123,7 +125,7 @@ body.touch .tut{top:calc(172px + env(safe-area-inset-top));max-width:88vw;font-s
 'use strict';
 (function(){
 if(!window.THREE){document.getElementById('status').textContent='❌ Não consegui carregar o motor 3D. Confira a internet e recarregue.';return;}
-const VERSION=6;
+const VERSION=7;
 const $=id=>document.getElementById(id);
 const V3=THREE.Vector3, Q4=THREE.Quaternion;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -139,7 +141,7 @@ try{Object.assign(S,JSON.parse(localStorage.getItem('magiablocos')||'{}'));}catc
 function saveS(){try{localStorage.setItem('magiablocos',JSON.stringify(S));}catch(e){}}
 const QUAL={baixa:{pr:1,trees:10,debris:1500,far:140},media:{pr:1.5,trees:20,debris:3000,far:190},alta:{pr:2,trees:30,debris:5000,far:240}};
 let Qc=QUAL[S.quality]||QUAL.media;
-$('optCam').checked=S.useCam; $('optMic').checked=S.useMic; $('optTut').checked=!S.tutDone;$('optBoss').checked=S.boss!==false; $('optStyle').value=String(S.style); $('optQ').value=S.quality;
+$('optCam').checked=S.useCam; $('optMic').checked=S.useMic; $('optTut').checked=!S.tutDone;$('optBoss').checked=S.boss!==false; $('optStyle').value=String(S.style); $('optQ').value=S.quality;$('optSpd').value=String(S.spd||2);
 
 /* ======================= motor ======================= */
 const canvas=$('c');
@@ -631,12 +633,18 @@ function emitSpark(x,y,z,vx,vy,vz){emit(glowP,x,y,z,vx,vy,vz,1,0.6+Math.random()
 
 /* ======================= som (gerado, sem arquivos) ======================= */
 let actx=null,noiseBuf=null;
-function initAudio(){if(actx)return;try{actx=new (window.AudioContext||window.webkitAudioContext)();const len=actx.sampleRate*1.5;noiseBuf=actx.createBuffer(1,len,actx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;}catch(e){actx=null;}}
+function initAudio(){
+  // iPhone: toca mesmo com a chave do silencioso ligada (iOS 17+) e destrava o som no primeiro toque
+  try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';}catch(e){}
+  if(actx){if(actx.state!=='running')actx.resume().catch(()=>{});return;}
+  try{actx=new (window.AudioContext||window.webkitAudioContext)();try{const b=actx.createBuffer(1,1,22050),s0=actx.createBufferSource();s0.buffer=b;s0.connect(actx.destination);s0.start(0);}catch(e){}if(actx.resume)actx.resume().catch(()=>{});const len=actx.sampleRate*1.5;noiseBuf=actx.createBuffer(1,len,actx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;}catch(e){actx=null;}}
 function nz(dur,f0,f1,type,vol,q){if(!actx)return;try{const t=actx.currentTime,s=actx.createBufferSource();s.buffer=noiseBuf;const f=actx.createBiquadFilter();f.type=type;f.Q.value=q||1;
   f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);const g=actx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
   s.connect(f);f.connect(g);g.connect(actx.destination);s.start(t);s.stop(t+dur+0.05);}catch(e){}}
 function tone(f0,f1,dur,vol){if(!actx)return;try{const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+dur+0.05);}catch(e){}}
+for(const ev of ['pointerdown','touchend','keydown','click'])addEventListener(ev,()=>initAudio(),{capture:true,passive:true});
+const somOk=()=>!!actx&&actx.state==='running';
 const sfx={cut:()=>{nz(0.3,900,5200,'bandpass',0.55,0.9);tone(1400,500,0.18,0.06);},fire:()=>nz(0.35,250,1400,'bandpass',0.4,1.4),
   boom:()=>{nz(1.2,1000,55,'lowpass',0.95,0.7);tone(110,35,0.7,0.5);},crash:v=>nz(0.5+v*0.6,700,70,'lowpass',0.18+v*0.6,0.6),
   grab:()=>tone(180,420,0.3,0.15),suck:()=>nz(0.3,1400,300,'bandpass',0.13,2),shot:()=>nz(0.08,1900,600,'bandpass',0.16,1),ok:()=>{tone(660,660,0.1,0.12);setTimeout(()=>tone(990,990,0.16,0.12),90);},throw:()=>nz(0.4,300,2400,'bandpass',0.45,1),wind:v=>nz(0.5,300,900,'bandpass',0.08+v*0.25,0.6),
@@ -749,7 +757,7 @@ function updVrPanel(now){
   const guide=now<vrGuideUntil||(hand.fist&&now-hand.fistT>600);
   if(guide){L.push(['✊ base: nada acontece · ☝️ passada = corte']);L.push(['✌️ magia · 🤟 troca fogo/gelo/raio']);L.push(['🤙 rajada · ✋ empurrar = meteoro']);
     L.push(['👍 mão sobe/desce/lado · 👎 ré · 👍 deitado = frente']);if(boss)L.push(['👹 vermelho→❄️ · branco→⚡ · azul→🔥 · roxo→☝️']);}
-  if(boss)L.push([bossLine(),'#ffb0a0']);
+  if(boss)L.push([bossLine(),'#ffb0a0']);if(!somOk())L.push(['🔇 Som bloqueado: toque na tela','#ffd36b']);
   L.push([(S.useCam?(recognizer?(hand.seen?handTxt:'👀 procurando a mão…'):handStatus):'câmera desligada')+' · '+MAGICN[magicIdx]+(fly?' · ✈️':''),'#9fe3ff']);
   vrPanelDraw(L);}
 
@@ -1072,11 +1080,11 @@ function updPlayer(dt){
   const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l;}
   let yaw;
   if(MODE==='vr'){const f=camFwd();yaw=Math.atan2(-f.x,-f.z);}else yaw=P.yaw;
-  const spd=gp.run?8:4.6;
+  const SPD=S.spd||2,spd=(gp.run?8:4.6)*Math.pow(SPD,0.7);
   if(fly||handFlying){
     let f;if(MODE==='vr')f=camFwd();else{const cp=Math.cos(P.pitch);f=new V3(-Math.sin(P.yaw)*cp,Math.sin(P.pitch),-Math.cos(P.yaw)*cp);}
     const fCopy=f.clone();
-    const fs=gp.run?34:17,rg=new V3(Math.cos(yaw),0,-Math.sin(yaw));
+    const fs=(gp.run?34:17)*SPD,rg=new V3(Math.cos(yaw),0,-Math.sin(yaw));
     const tv=f.multiplyScalar(-iz*fs).addScaledVector(rg,ix*fs);if(keys[' ']||upHeld||gp.jump)tv.y+=fs*0.7;
     if(hLive){
       const dzn=v=>Math.abs(v)<0.22?0:(v-Math.sign(v)*0.22)/0.78; // mão perto do centro = parado
@@ -1292,7 +1300,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='
   if(k==='shift'&&!e.repeat)toggleFly();
   if(k===' ')e.preventDefault();
   if(k==='1'||k==='2'||k==='3')setStyle(+k);
-  if(k==='r')buildWorld();if(k==='f'&&!e.repeat)fireOrMeteor(0,0);if(k==='g')suckSrc.k=true;if(k==='x')shootSrc.k=true;if(k==='t'&&!e.repeat)tutNext(true);if(k==='b'&&!e.repeat){if(boss)removeBoss();else spawnBoss();}if(k==='n'&&!e.repeat){MUS.mute=!MUS.mute;toast(MUS.mute?'🔇 Música desligada':'🎸 Música ligada',1.2);}
+  if(k==='r')buildWorld();if(k==='f'&&!e.repeat)fireOrMeteor(0,0);if(k==='g')suckSrc.k=true;if(k==='x')shootSrc.k=true;if(k==='t'&&!e.repeat)tutNext(true);if(k==='b'&&!e.repeat){if(boss)removeBoss();else spawnBoss();}if((k==='['||k===']')&&!e.repeat){const L=[1,1.5,2,3,4];let i=L.indexOf(S.spd||2);if(i<0)i=2;i=clamp(i+(k===']'?1:-1),0,L.length-1);S.spd=L[i];saveS();toast('🏃 Velocidade '+S.spd+'x',1.2);}if(k==='n'&&!e.repeat){MUS.mute=!MUS.mute;toast(MUS.mute?'🔇 Música desligada':'🎸 Música ligada',1.2);}
   if(k==='v')windKey=true;if(k==='c')prevOn=!prevOn;if(k==='q')snapReq+=1;if(k==='e')snapReq-=1;if(k==='m')backToMenu();});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if(k==='shift')keys.shift=false;if(k==='v')windKey=false;if(k==='g')suckSrc.k=false;if(k==='x')shootSrc.k=false;});
 function setStyle(s){S.style=s;applyStyle();saveS();toast(['','Visual 1 · Cor lisa','Visual 2 · Pixel','Visual 3 · Contorno'][s],1.2);}
@@ -1305,7 +1313,7 @@ async function start(mode,opts){
   opts=opts||{};
   const gyroP=mode==='vr'?askGyro():null;
   initAudio();
-  S.useCam=opts.noCam?false:$('optCam').checked;S.useMic=$('optMic').checked;S.boss=$('optBoss').checked;S.style=+$('optStyle').value;
+  S.useCam=opts.noCam?false:$('optCam').checked;S.useMic=$('optMic').checked;S.boss=$('optBoss').checked;S.spd=+$('optSpd').value;S.style=+$('optStyle').value;
   const q=$('optQ').value;const qChanged=q!==S.quality;S.quality=q;Qc=QUAL[q];saveS();applyStyle();applyRes();scene.fog.far=Qc.far;
   if(qChanged)buildWorld();
   MODE=mode;$('menu').style.display='none';$('hud').style.display=mode==='vr'?'none':'block';$('hint').style.display=mode==='vr'?'none':'block';
@@ -1409,7 +1417,7 @@ function tick(dt){
   fN++;if(now-fT>1000){fps=Math.round(fN*1000/(now-fT));fN=0;fT=now;}
   if(MODE!=='menu'&&now-hudT>250){hudT=now;
     let t=`Magia de Blocos v${VERSION} · ${fps} fps\nBlocos: ${aliveN} · destroços: ${D.n} · pedaços: ${chunks.length}`;
-    t+=`\nEnxame: ${SW.n}/${swCap()}`;if(fly)t+='\n✈️ voando (Shift = andar)';if(boss)t+='\n'+bossLine();
+    t+=`\nEnxame: ${SW.n}/${swCap()}`;if(!somOk())t+='\n🔇 Som bloqueado: toque na tela (e tire o iPhone do silencioso)';if(fly)t+='\n✈️ voando (Shift = andar)';if(boss)t+='\n'+bossLine();
     updTut();tutDraw();
     t+=`\nMão: ${S.useCam?(recognizer?(hand.seen?handTxt:'👀 procurando a mão…'):handStatus):'câmera desligada'}`;
     if(micAn||windKey)t+=`\nSopro: ${'▮'.repeat(Math.round(wind*10))}${'▯'.repeat(10-Math.round(wind*10))}`;
